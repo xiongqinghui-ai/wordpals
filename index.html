@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="wordpals-app" content="1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>WordPals · 我的单词小伙伴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7ee; --card:#ffffff; --ink:#3a3258; --muted:#9b93b4;
+  --purple:#7c4dff; --purple-d:#6633ee; --green:#2ec27e; --orange:#ffb454;
+  --pink:#ff7eb3; --blue:#4dabff; --sun:#ffd23f;
+  --shadow:0 8px 0 rgba(124,77,255,.18); --radius:22px;
+  --disp:'Baloo 2',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+  --body:'Nunito',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--body);color:var(--ink);
+  background:radial-gradient(1200px 500px at 80% -10%,#ffe7c2 0,transparent 60%),
+             radial-gradient(900px 500px at -10% 10%,#ffd9ec 0,transparent 55%),var(--bg);
+  min-height:100vh;padding-bottom:84px}
+h1{font-family:var(--disp);font-size:1.5rem;margin:.2em 0}
+h2{font-family:var(--disp)}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:12px 18px;background:linear-gradient(90deg,#7c4dff,#9a6bff);color:#fff;
+  border-radius:0 0 24px 24px;box-shadow:0 6px 18px rgba(124,77,255,.35)}
+.logo{font-family:var(--disp);font-weight:800;font-size:1.25rem;letter-spacing:.5px}
+.logo small{font-weight:500;opacity:.85;font-size:.7rem;display:block;margin-top:-4px}
+.topbar .sp{flex:1}
+.badgeTop{background:rgba(255,255,255,.22);padding:6px 12px;border-radius:14px;font-weight:800;font-size:.95rem}
+
+.view{display:none;animation:fade .25s}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+
+.card{background:var(--card);border-radius:var(--radius);padding:18px;
+  box-shadow:0 10px 24px rgba(124,77,255,.10);border:2px solid #f0e8ff;margin-bottom:14px}
+
+/* ---- 首页 ---- */
+.hero{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#fff,#fff4ff);
+  border:2px solid #ffe1f0;border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.mascot{width:74px;height:74px;flex:none;animation:bob 2.5s ease-in-out infinite}
+.mascot .mascotSvg,.mascot .avatarImg{width:74px;height:74px;display:block;border-radius:50%;object-fit:cover}
+.logoMascot{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:7px}
+.logoMascot .mascotSvg,.logoMascot .avatarImg{width:30px;height:30px;display:block;border-radius:50%;object-fit:cover}
+.zhbig{font-family:var(--disp);color:#e0612f;font-size:1.15rem;font-weight:800;margin:2px 0 4px}
+.voiceRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-weight:700;color:#6a5acd}
+.voiceRow select{flex:1;min-width:160px;font-family:inherit;font-weight:700;padding:7px 10px;border:2px solid #e2d4ff;border-radius:10px}
+.zhsense{color:#e0612f;font-weight:800;font-size:1.02rem;margin:2px 0 4px}
+.synAntBox{background:#f7f3ff;border-radius:12px;padding:8px 10px;margin-top:6px}
+
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.sub{color:var(--muted);margin:.2em 0 0}
+.ringRow{display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;flex:none;
+  background:conic-gradient(var(--purple) calc(var(--p)*1%),#eee6ff 0);
+  display:grid;place-items:center}
+.ringIn{width:90px;height:90px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+.ringIn b{font-family:var(--disp);font-size:1.4rem;color:var(--purple)}
+.ringIn span{display:block;font-size:.75rem;color:var(--muted)}
+.homeStats{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.stat{background:#fff;border:2px solid #f0e8ff;border-radius:16px;padding:10px 14px;min-width:84px}
+.stat span{font-size:.78rem;color:var(--muted);display:block}
+.stat b{font-family:var(--disp);font-size:1.3rem}
+.bigBtns{display:grid;gap:12px}
+.bigbtn{font-family:var(--disp);font-size:1.15rem;color:#fff;border:none;border-radius:20px;
+  padding:18px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .08s}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.purple{background:linear-gradient(180deg,#8a5bff,#7c4dff)}
+.green{background:linear-gradient(180deg,#3ad08a,#2ec27e)}
+.orange{background:linear-gradient(180deg,#ffc06b,#ffb454);color:#7a4a00}
+.planEdit{text-align:center;margin-top:14px;color:var(--muted);font-weight:700}
+.planEdit b{color:var(--ink)}
+
+/* ---- 通用按钮 ---- */
+.btn{font-family:var(--disp);background:var(--purple);color:#fff;border:none;border-radius:16px;
+  padding:13px 20px;font-size:1rem;cursor:pointer;box-shadow:0 5px 0 var(--purple-d);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--purple-d)}
+.btn.ghost{background:#fff;color:var(--purple);border:2px solid #e2d4ff;box-shadow:0 4px 0 #e2d4ff}
+.btn.ok{background:var(--green);box-shadow:0 5px 0 #1f9c63}
+.btn.warn{background:#ff9f43;color:#5a3200;box-shadow:0 5px 0 #e08a2e}
+.pill{background:#f1ecff;color:var(--purple);border:none;border-radius:999px;padding:8px 14px;
+  font-weight:800;cursor:pointer;font-size:.92rem;margin:3px}
+.pill:active{transform:scale(.95)}
+
+/* ---- 查词 ---- */
+.searchRow{display:flex;gap:8px;margin-bottom:6px}
+#lookupInput,#bulkInput,#bankSearch{font-family:var(--body);font-size:1.05rem;font-weight:700;
+  width:100%;padding:14px 16px;border:2px solid #e2d4ff;border-radius:16px;outline:none;background:#fff}
+#lookupInput:focus,#bulkInput:focus{border-color:var(--purple)}
+.hint{color:var(--muted);font-size:.85rem;margin:4px 2px 14px}
+.bigemoji{font-size:4.6rem;text-align:center;line-height:1;margin:6px 0}
+.letterpic{width:96px;height:96px;margin:0 auto;border-radius:24px;display:grid;place-items:center;
+  font-family:var(--disp);font-size:3rem;color:#fff;background:linear-gradient(135deg,#8a5bff,#ff7eb3)}
+.resHead{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.resInfo{flex:1}
+.resWord{font-family:var(--disp);font-size:2rem;color:var(--purple);text-transform:lowercase}
+.ipa{color:var(--muted);font-style:italic;margin:-4px 0 6px}
+.audioBtns.center,.phonics.center{text-align:center}
+.phonics{margin-top:8px}
+.phon{display:inline-block;background:#fff3d6;color:#a86b00;border:2px dashed #ffcf6b;
+  border-radius:12px;padding:4px 10px;font-family:var(--disp);font-size:1.05rem;cursor:pointer;margin:2px}
+.phon:active{transform:scale(.92)}
+.plus{color:var(--muted);margin:0 2px}
+.meaning{border-top:2px dashed #f0e8ff;padding-top:10px;margin-top:6px}
+.pos{display:inline-block;background:#eafaf2;color:#1f9c63;border-radius:8px;padding:2px 10px;font-weight:800;font-size:.8rem}
+.meaning ul{margin:8px 0;padding-left:20px;line-height:1.5}
+.ex{background:#fff8ec;border-left:4px solid var(--orange);padding:8px 12px;border-radius:8px;margin:8px 0}
+.synline{margin:6px 0;font-size:.95rem}
+.chip{display:inline-block;background:#f1ecff;color:var(--purple);border-radius:999px;padding:3px 12px;margin:3px;cursor:pointer;font-weight:700;font-size:.9rem}
+.zh{color:var(--muted);font-size:.85rem;margin-top:8px;border-top:1px dashed #eee;padding-top:6px}
+.resActions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.loading{text-align:center;color:var(--muted);padding:30px}
+
+/* ---- 学习 flashcard ---- */
+.progressbar{height:12px;background:#eee6ff;border-radius:999px;overflow:hidden;margin-bottom:6px}
+.progressbar div{height:100%;background:linear-gradient(90deg,#7c4dff,#ff7eb3);transition:width .3s}
+.studycount{text-align:center;color:var(--muted);font-weight:700;margin-bottom:8px}
+.flashcard{text-align:center}
+.flashback{background:#faf7ff;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+.flashback.hidden{display:none}
+.judgeRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.done{text-align:center}
+.muted{color:var(--muted)}
+
+/* ---- 游戏 ---- */
+.gameTabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.gameTab{flex:none;font-family:var(--disp);background:#fff;border:2px solid #e2d4ff;color:var(--purple);
+  border-radius:14px;padding:10px 16px;cursor:pointer;font-size:.95rem}
+.gameTab.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.gamecard{text-align:center}
+.q{font-family:var(--disp);font-size:1.2rem}
+.hl{color:var(--purple)}
+.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{font-family:var(--disp);font-size:1.05rem;background:#fff;border:2px solid #e2d4ff;border-radius:16px;
+  padding:16px;cursor:pointer;color:var(--ink)}
+.opt:active{transform:scale(.97)}
+.opt.right{background:#d7f7e8;border-color:var(--green);color:#1f9c63}
+.opt.wrong{background:#ffe0e0;border-color:#ff6b6b;color:#d63}
+.matchWrap{display:flex;gap:14px;justify-content:center}
+.mcol{display:grid;gap:10px;flex:1}
+.mword,.mpic{font-family:var(--disp);border:2px solid #e2d4ff;border-radius:14px;padding:14px;cursor:pointer;background:#fff;font-size:1.05rem;min-height:54px}
+.mpic{font-size:2rem}
+.mword.sel{background:#fff3d6;border-color:var(--orange)}
+.matched{background:#d7f7e8!important;border-color:var(--green)!important;opacity:.7}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.builtWord{font-family:var(--disp);font-size:2rem;letter-spacing:6px;color:var(--purple);margin:12px;min-height:42px}
+.builtWord.correct{color:var(--green)} .builtWord.wrong{color:#ff6b6b}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{font-family:var(--disp);font-size:1.4rem;width:50px;height:50px;border-radius:12px;border:2px solid #e2d4ff;background:#fff;cursor:pointer;text-transform:uppercase}
+.tile.used{opacity:.3}
+.empty{text-align:center;color:var(--muted);padding:30px}
+
+/* ---- 词库 ---- */
+.bankBar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.bankRow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:2px solid #f0e8ff;border-radius:14px;margin-bottom:8px}
+.bankEmoji{font-size:1.4rem;width:30px;text-align:center}
+.bankWord{font-family:var(--disp);font-size:1.1rem;flex:1;color:var(--ink);cursor:pointer}
+.tag{font-size:.72rem;font-weight:800;border-radius:8px;padding:3px 8px}
+.tag.new{background:#eef;color:#88a} .tag.learning{background:#fff3d6;color:#a86b00} .tag.mastered{background:#d7f7e8;color:#1f9c63}
+.mini{border:none;background:#f1ecff;color:var(--purple);border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:.9rem}
+.mini.del{background:#ffe9e9;color:#e35}
+
+/* ---- 进度 ---- */
+.stats{width:100%;border-collapse:collapse}
+.stats td{padding:9px 6px;border-bottom:1px dashed #eee;font-weight:700}
+.stats td:last-child{text-align:right;font-family:var(--disp);font-size:1.1rem}
+.stats td.g{color:var(--green)} .stats td.y{color:var(--orange)}
+canvas{width:100%;display:block}
+.chartTitle{font-family:var(--disp);margin:4px 0 8px;color:var(--ink)}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calHead{text-align:center;font-size:.75rem;color:var(--muted);font-weight:800}
+.calDay{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:#f3eeff;color:#bbb}
+.calDay.lvl1{background:#e3f7ec;color:#5b8} .calDay.lvl2{background:#bdedcf;color:#393}
+.calDay.lvl3{background:#7fdca6;color:#fff} .calDay.lvl4{background:#2ec27e;color:#fff}
+.calLegend{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:8px;color:var(--muted);font-size:.8rem}
+.calLegend span{width:16px;height:16px;border-radius:4px;display:inline-block}
+.calLegend .lvl1{background:#e3f7ec}.calLegend .lvl2{background:#bdedcf}.calLegend .lvl3{background:#7fdca6}.calLegend .lvl4{background:#2ec27e}
+.badgeRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.badge{width:84px;text-align:center;opacity:.35;filter:grayscale(1)}
+.badge.got{opacity:1;filter:none}
+.badge span{font-size:2rem;display:block} .badge small{font-size:.72rem;color:var(--muted)}
+
+/* ---- 底部导航 ---- */
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;
+  background:#fff;border-top:2px solid #f0e8ff;padding:6px 4px 8px;z-index:30;box-shadow:0 -4px 16px rgba(124,77,255,.08)}
+.navbtn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--muted);font-weight:800;font-size:.72rem;cursor:pointer;padding:4px 8px;border-radius:12px}
+.navbtn span{font-size:1.35rem}
+.navbtn.on{color:var(--purple);background:#f1ecff}
+
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;
+  opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bankFilter{display:flex;gap:8px;margin-top:10px}
+.bfBtn{flex:1;border:2px solid #e2d4ff;background:#fff;color:#6a5acd;border-radius:12px;padding:9px 6px;font-weight:800;font-family:inherit;font-size:.9rem;cursor:pointer}
+.bfBtn b{font-weight:800}
+.bfBtn.on{background:#7c4dff;color:#fff;border-color:#7c4dff}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span id="logoMascot" class="logoMascot"></span>WordPals<small>我的单词小伙伴</small></div>
+  <div class="sp"></div>
+  <div class="badgeTop" id="topPoints">⭐ 0</div>
+  <div class="badgeTop" id="topStreak">🔥 0</div>
+</div>
+
+<div class="wrap">
+
+  <!-- 首页 -->
+  <section id="home" class="view active"></section>
+
+  <!-- 查词 -->
+  <section id="lookup" class="view">
+    <div class="card">
+      <h2>🔎 查单词</h2>
+      <div class="searchRow">
+        <input id="lookupInput" placeholder="输入或粘贴一个英文单词…" autocomplete="off"
+               onkeydown="if(event.key==='Enter')lookup(this.value)">
+        <button class="btn" onclick="lookup(document.getElementById('lookupInput').value)">查</button>
+      </div>
+      <div class="hint">看图记单词 · 点 🐣 听自然拼读 · 点近义词可以继续查</div>
+      <div class="voiceRow">
+        <span>🔊 发音嗓音：</span>
+        <select id="voiceSelect" onchange="setVoiceByName(this.value)"></select>
+        <button class="pill" onclick="speak('Hello, I am your reading voice')">试听</button>
+      </div>
+      <div class="hint">若声音是男声或听不清，在这里换一个 👩 女声（系统里有哪些声音由设备决定）。</div>
+    </div>
+    <div id="lookupResult"></div>
+    <div class="card">
+      <h2>📥 批量导入生词</h2>
+      <div class="hint">从 Myon 或任何地方复制一段文字 / 一列单词，粘贴进来，一键全部入库。</div>
+      <textarea id="bulkInput" rows="4" placeholder="例如：observe, habitat, predict  或 直接粘贴一段英文"></textarea>
+      <div class="resActions"><button class="btn ok" onclick="bulkImport()">➕ 全部加入词库</button></div>
+    </div>
+    <div class="card">
+      <h2>💾 备份 / 恢复（换电脑、更新版本都不丢词）</h2>
+      <div class="hint">单词平时自动保存在浏览器里。<b>更新版本前先点“导出备份”</b>，得到一个文件；以后在新版本里点“恢复备份”选回这个文件，今天保存的单词就不会丢。</div>
+      <div class="resActions" style="gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="WPExportBackup()">⬇️ 导出备份</button>
+        <button class="btn ghost" onclick="document.getElementById('restoreFile').click()">⬆️ 恢复备份</button>
+        <input id="restoreFile" type="file" accept="application/json,.json" style="display:none" onchange="WPImportBackup(this)">
+      </div>
+    </div>
+  </section>
+
+  <!-- 学习 -->
+  <section id="study" class="view">
+    <div id="studyArea"></div>
+    <div class="resActions"><button class="btn ghost" onclick="startStudy()">🔄 重新开始今天的计划</button></div>
+  </section>
+
+  <!-- 游戏 -->
+  <section id="games" class="view">
+    <div class="gameTabs">
+      <button class="gameTab active" id="gt-choice" onclick="openGame('choice')">🖼️ 看图选词</button>
+      <button class="gameTab" id="gt-match" onclick="openGame('match')">🔗 连线</button>
+      <button class="gameTab" id="gt-spell" onclick="openGame('spell')">🧩 拼单词</button>
+      <button class="gameTab" id="gt-connect" onclick="openGame('connect')">💫 近义词</button>
+    </div>
+    <div id="gameArea"></div>
+  </section>
+
+  <!-- 词库 -->
+  <section id="bank" class="view">
+    <div class="card">
+      <div class="bankBar">
+        <h2 style="margin:0">📒 我的词库 (<span id="bankCount">0</span>)</h2>
+      </div>
+      <input id="bankSearch" placeholder="搜索词库…" oninput="renderBank()">
+      <div class="bankFilter">
+        <button id="bfMine" class="bfBtn on" onclick="setBankFilter('mine')">⭐ 我的生词 <b id="mineCount">0</b></button>
+        <button id="bfAll" class="bfBtn" onclick="setBankFilter('all')">全部词库 <b id="allCount">0</b></button>
+      </div>
+    </div>
+    <div id="bankList"></div>
+  </section>
+
+  <!-- 进度（家长） -->
+  <section id="progress" class="view">
+    <div class="card"><h2>📊 学习统计</h2><div id="statTable"></div></div>
+    <div class="card"><div class="chartTitle">📈 累计学习单词数（近14天）</div><canvas id="lineChart"></canvas></div>
+    <div class="card"><div class="chartTitle">📊 每日学习量（近14天）</div><canvas id="barChart"></canvas></div>
+    <div class="card"><div class="chartTitle">📅 学习日历（本月）</div><div id="calendar"></div></div>
+    <div class="card"><div class="chartTitle">🏆 徽章墙</div><div id="badgeRow" class="badgeRow"></div></div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button class="navbtn on" data-v="home" onclick="showView('home')"><span>🏠</span>首页</button>
+  <button class="navbtn" data-v="lookup" onclick="showView('lookup')"><span>🔎</span>查词</button>
+  <button class="navbtn" data-v="study" onclick="showView('study');startStudy()"><span>📚</span>背词</button>
+  <button class="navbtn" data-v="games" onclick="showView('games');openGame('choice')"><span>🎮</span>游戏</button>
+  <button class="navbtn" data-v="bank" onclick="showView('bank')"><span>📒</span>词库</button>
+  <button class="navbtn" data-v="progress" onclick="showView('progress')"><span>📊</span>进度</button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================================
+   WordPals 词库  vocab.js
+   - CORE: 精选词条，含儿童英文定义、例句、emoji图片、近义/反义词、自然拼读分解
+   - SEED: 高频词列表(IB PYP概念词 + 美国小学 Fry/Dolch 高频词)，
+           入库后首次查询会自动从词典API补全释义/图片
+   设计理念: 像美国小孩学母语 —— 看图 + 听音 + 拼读，而不是背中文。
+   ========================================================================= */
+
+/* ---- 核心词条 (rich entries) ----
+   字段: w 单词 | pos 词性 | ipa 音标 | ph 拼读提示 | emoji 图 |
+   def 儿童英文释义 | zh 中文(仅家长参考) | ex 例句 |
+   syn 近义词 | ant 反义词 | cat 分类 | sounds 自然拼读分块            */
+const CORE_VOCAB = [
+/* ===== 动物 Animals ===== */
+{w:"cat",pos:"noun",ipa:"/kæt/",emoji:"🐱",def:"A small furry animal that says 'meow' and likes to chase mice.",zh:"猫",ex:"My cat sleeps on the warm bed all day.",syn:["kitten"],ant:[],cat:"animals",sounds:["c","a","t"]},
+{w:"dog",pos:"noun",ipa:"/dɒɡ/",emoji:"🐶",def:"A friendly animal that barks and loves to play and run.",zh:"狗",ex:"The dog wags its tail when I come home.",syn:["puppy","hound"],ant:[],cat:"animals",sounds:["d","o","g"]},
+{w:"elephant",pos:"noun",ipa:"/ˈel.ɪ.fənt/",emoji:"🐘",def:"A very big grey animal with a long nose called a trunk and large ears.",zh:"大象",ex:"The elephant used its trunk to spray water.",syn:[],ant:[],cat:"animals",sounds:["el","e","phant"]},
+{w:"butterfly",pos:"noun",ipa:"/ˈbʌt.ə.flaɪ/",emoji:"🦋",def:"A pretty insect with colourful wings that flies from flower to flower.",zh:"蝴蝶",ex:"A blue butterfly landed on the yellow flower.",syn:[],ant:[],cat:"animals",sounds:["but","ter","fly"]},
+{w:"rabbit",pos:"noun",ipa:"/ˈræb.ɪt/",emoji:"🐰",def:"A small soft animal with long ears that hops and likes carrots.",zh:"兔子",ex:"The rabbit hopped quickly across the green grass.",syn:["bunny"],ant:[],cat:"animals",sounds:["rab","bit"]},
+{w:"dolphin",pos:"noun",ipa:"/ˈdɒl.fɪn/",emoji:"🐬",def:"A clever sea animal that is smooth and grey and likes to jump out of water.",zh:"海豚",ex:"The dolphin jumped high above the blue waves.",syn:[],ant:[],cat:"animals",sounds:["dol","phin"]},
+{w:"bear",pos:"noun",ipa:"/beər/",emoji:"🐻",def:"A big strong animal with thick fur that lives in forests and likes honey.",zh:"熊",ex:"The brown bear caught a fish in the river.",syn:[],ant:[],cat:"animals",sounds:["b","ear"]},
+{w:"tiger",pos:"noun",ipa:"/ˈtaɪ.ɡər/",emoji:"🐯",def:"A large wild cat with orange fur and black stripes.",zh:"老虎",ex:"The tiger has bright orange and black stripes.",syn:[],ant:[],cat:"animals",sounds:["ti","ger"]},
+{w:"owl",pos:"noun",ipa:"/aʊl/",emoji:"🦉",def:"A bird with big round eyes that is awake at night and says 'hoot'.",zh:"猫头鹰",ex:"The wise owl sat quietly in the tall tree.",syn:[],ant:[],cat:"animals",sounds:["ow","l"]},
+
+/* ===== 食物 Food ===== */
+{w:"apple",pos:"noun",ipa:"/ˈæp.əl/",emoji:"🍎",def:"A round fruit that is red, green, or yellow. It is sweet and crunchy.",zh:"苹果",ex:"I eat a crunchy apple for my snack.",syn:["fruit"],ant:[],cat:"food",sounds:["a","pp","le"]},
+{w:"banana",pos:"noun",ipa:"/bəˈnɑː.nə/",emoji:"🍌",def:"A long yellow fruit that is soft and sweet inside.",zh:"香蕉",ex:"The monkey peeled a yellow banana.",syn:[],ant:[],cat:"food",sounds:["ba","na","na"]},
+{w:"bread",pos:"noun",ipa:"/bred/",emoji:"🍞",def:"A soft food made from flour that we eat for sandwiches and toast.",zh:"面包",ex:"I put butter on my warm bread.",syn:["loaf"],ant:[],cat:"food",sounds:["br","ea","d"]},
+{w:"cheese",pos:"noun",ipa:"/tʃiːz/",emoji:"🧀",def:"A yellow food made from milk that tastes creamy.",zh:"奶酪",ex:"The mouse loves to eat yellow cheese.",syn:[],ant:[],cat:"food",sounds:["ch","ee","se"]},
+{w:"strawberry",pos:"noun",ipa:"/ˈstrɔː.bər.i/",emoji:"🍓",def:"A small red fruit with tiny seeds on the outside that tastes sweet.",zh:"草莓",ex:"She put a red strawberry on top of the cake.",syn:[],ant:[],cat:"food",sounds:["straw","ber","ry"]},
+
+/* ===== 自然 Nature ===== */
+{w:"sun",pos:"noun",ipa:"/sʌn/",emoji:"☀️",def:"The bright star in the sky that gives us light and warmth in the day.",zh:"太阳",ex:"The warm sun makes the flowers grow.",syn:[],ant:["moon"],cat:"nature",sounds:["s","u","n"]},
+{w:"moon",pos:"noun",ipa:"/muːn/",emoji:"🌙",def:"The bright round object we see in the sky at night.",zh:"月亮",ex:"The moon glows softly in the dark sky.",syn:[],ant:["sun"],cat:"nature",sounds:["m","oo","n"]},
+{w:"rain",pos:"noun",ipa:"/reɪn/",emoji:"🌧️",def:"Water that falls from clouds in the sky in little drops.",zh:"雨",ex:"We used umbrellas in the heavy rain.",syn:["shower"],ant:[],cat:"nature",sounds:["r","ai","n"]},
+{w:"tree",pos:"noun",ipa:"/triː/",emoji:"🌳",def:"A tall plant with a wooden trunk, branches, and leaves.",zh:"树",ex:"Birds build their nests high in the tree.",syn:[],ant:[],cat:"nature",sounds:["t","r","ee"]},
+{w:"flower",pos:"noun",ipa:"/ˈflaʊ.ər/",emoji:"🌸",def:"The colourful part of a plant that smells nice and grows from the ground.",zh:"花",ex:"She picked a pink flower from the garden.",syn:["blossom"],ant:[],cat:"nature",sounds:["flow","er"]},
+{w:"ocean",pos:"noun",ipa:"/ˈəʊ.ʃən/",emoji:"🌊",def:"A very large area of salty water that covers most of the Earth.",zh:"海洋",ex:"Whales swim deep in the big blue ocean.",syn:["sea"],ant:[],cat:"nature",sounds:["o","cean"]},
+{w:"mountain",pos:"noun",ipa:"/ˈmaʊn.tɪn/",emoji:"⛰️",def:"A very high hill of rock that reaches up into the sky.",zh:"山",ex:"Snow covered the top of the tall mountain.",syn:["peak"],ant:["valley"],cat:"nature",sounds:["moun","tain"]},
+{w:"rainbow",pos:"noun",ipa:"/ˈreɪn.bəʊ/",emoji:"🌈",def:"A curve of seven colours in the sky after the rain.",zh:"彩虹",ex:"A beautiful rainbow appeared after the storm.",syn:[],ant:[],cat:"nature",sounds:["rain","bow"]},
+
+/* ===== 动作动词 Verbs ===== */
+{w:"run",pos:"verb",ipa:"/rʌn/",emoji:"🏃",def:"To move your legs very fast to go somewhere quickly.",zh:"跑",ex:"We run around the playground at recess.",syn:["dash","sprint"],ant:["walk"],cat:"verbs",sounds:["r","u","n"]},
+{w:"jump",pos:"verb",ipa:"/dʒʌmp/",emoji:"🤸",def:"To push yourself up into the air with your legs.",zh:"跳",ex:"The frog can jump very high.",syn:["leap","hop"],ant:[],cat:"verbs",sounds:["j","u","mp"]},
+{w:"read",pos:"verb",ipa:"/riːd/",emoji:"📖",def:"To look at words and understand what they say.",zh:"读",ex:"I read a fun story before bed.",syn:[],ant:[],cat:"verbs",sounds:["r","ea","d"]},
+{w:"write",pos:"verb",ipa:"/raɪt/",emoji:"✍️",def:"To make letters and words with a pen or pencil.",zh:"写",ex:"Please write your name at the top.",syn:[],ant:[],cat:"verbs",sounds:["wr","i","te"]},
+{w:"sing",pos:"verb",ipa:"/sɪŋ/",emoji:"🎤",def:"To make music with your voice.",zh:"唱",ex:"We sing happy songs in music class.",syn:[],ant:[],cat:"verbs",sounds:["s","i","ng"]},
+{w:"build",pos:"verb",ipa:"/bɪld/",emoji:"🏗️",def:"To make something by putting parts together.",zh:"建造",ex:"They build a tall tower with blocks.",syn:["make","construct"],ant:["destroy"],cat:"verbs",sounds:["b","ui","ld"]},
+{w:"explore",pos:"verb",ipa:"/ɪkˈsplɔːr/",emoji:"🧭",def:"To travel around a new place to learn about it.",zh:"探索",ex:"We explore the forest to find new plants.",syn:["discover","investigate"],ant:[],cat:"verbs",sounds:["ex","plore"]},
+{w:"create",pos:"verb",ipa:"/kriˈeɪt/",emoji:"🎨",def:"To make something new with your own ideas.",zh:"创造",ex:"Artists create beautiful paintings.",syn:["make","invent"],ant:["destroy"],cat:"verbs",sounds:["cre","ate"]},
+
+/* ===== 形容词 Adjectives ===== */
+{w:"happy",pos:"adjective",ipa:"/ˈhæp.i/",emoji:"😄",def:"Feeling very good and full of joy.",zh:"快乐的",ex:"She was happy on her birthday.",syn:["glad","joyful","cheerful"],ant:["sad"],cat:"feelings",sounds:["ha","ppy"]},
+{w:"sad",pos:"adjective",ipa:"/sæd/",emoji:"😢",def:"Feeling unhappy and wanting to cry.",zh:"伤心的",ex:"He felt sad when his balloon popped.",syn:["unhappy"],ant:["happy"],cat:"feelings",sounds:["s","a","d"]},
+{w:"big",pos:"adjective",ipa:"/bɪɡ/",emoji:"🐘",def:"Large in size, not small.",zh:"大的",ex:"An elephant is a very big animal.",syn:["large","huge"],ant:["small","tiny"],cat:"describe",sounds:["b","i","g"]},
+{w:"small",pos:"adjective",ipa:"/smɔːl/",emoji:"🐜",def:"Little in size, not big.",zh:"小的",ex:"An ant is a small insect.",syn:["little","tiny"],ant:["big","large"],cat:"describe",sounds:["s","m","all"]},
+{w:"fast",pos:"adjective",ipa:"/fɑːst/",emoji:"⚡",def:"Moving very quickly.",zh:"快的",ex:"A cheetah is a fast runner.",syn:["quick","speedy"],ant:["slow"],cat:"describe",sounds:["f","a","st"]},
+{w:"slow",pos:"adjective",ipa:"/sləʊ/",emoji:"🐢",def:"Moving without much speed; taking a long time.",zh:"慢的",ex:"A turtle is very slow.",syn:[],ant:["fast","quick"],cat:"describe",sounds:["s","l","ow"]},
+{w:"brave",pos:"adjective",ipa:"/breɪv/",emoji:"🦸",def:"Not afraid to do something difficult or scary.",zh:"勇敢的",ex:"The brave girl helped the lost dog.",syn:["bold","fearless"],ant:["scared","afraid"],cat:"feelings",sounds:["br","a","ve"]},
+{w:"curious",pos:"adjective",ipa:"/ˈkjʊə.ri.əs/",emoji:"🔍",def:"Wanting to learn or know about something.",zh:"好奇的",ex:"The curious cat looked inside the box.",syn:["interested","inquisitive"],ant:[],cat:"feelings",sounds:["cu","ri","ous"]},
+{w:"gentle",pos:"adjective",ipa:"/ˈdʒen.təl/",emoji:"🕊️",def:"Kind and soft; careful not to hurt.",zh:"温柔的",ex:"Be gentle when you hold the baby bird.",syn:["soft","kind"],ant:["rough"],cat:"describe",sounds:["gen","tle"]},
+
+/* ===== IB / 学术高频词 Academic (MAP & IB PYP) ===== */
+{w:"observe",pos:"verb",ipa:"/əbˈzɜːv/",emoji:"👀",def:"To watch something carefully to learn about it.",zh:"观察",ex:"We observe how the seed grows each day.",syn:["watch","notice"],ant:[],cat:"academic",sounds:["ob","serve"]},
+{w:"compare",pos:"verb",ipa:"/kəmˈpeər/",emoji:"⚖️",def:"To look at two things to see how they are the same or different.",zh:"比较",ex:"Let's compare the big leaf and the small leaf.",syn:["contrast"],ant:[],cat:"academic",sounds:["com","pare"]},
+{w:"predict",pos:"verb",ipa:"/prɪˈdɪkt/",emoji:"🔮",def:"To say what you think will happen next.",zh:"预测",ex:"Can you predict the end of the story?",syn:["guess","forecast"],ant:[],cat:"academic",sounds:["pre","dict"]},
+{w:"describe",pos:"verb",ipa:"/dɪˈskraɪb/",emoji:"💬",def:"To use words to tell what something is like.",zh:"描述",ex:"Describe the animal you saw at the zoo.",syn:["explain"],ant:[],cat:"academic",sounds:["de","scribe"]},
+{w:"connect",pos:"verb",ipa:"/kəˈnekt/",emoji:"🔗",def:"To join two things together.",zh:"连接",ex:"Connect the dots to make a picture.",syn:["join","link"],ant:["separate"],cat:"academic",sounds:["con","nect"]},
+{w:"investigate",pos:"verb",ipa:"/ɪnˈves.tɪ.ɡeɪt/",emoji:"🕵️",def:"To look at something carefully to find out the truth.",zh:"调查",ex:"Scientists investigate why the ice melts.",syn:["explore","examine"],ant:[],cat:"academic",sounds:["in","ves","ti","gate"]},
+{w:"reflect",pos:"verb",ipa:"/rɪˈflekt/",emoji:"🪞",def:"To think carefully about something you did or learned.",zh:"反思",ex:"We reflect on what we learned today.",syn:["think","consider"],ant:[],cat:"academic",sounds:["re","flect"]},
+{w:"perspective",pos:"noun",ipa:"/pəˈspek.tɪv/",emoji:"🧠",def:"The way one person sees or thinks about something.",zh:"视角/观点",ex:"Each friend had a different perspective on the game.",syn:["viewpoint","opinion"],ant:[],cat:"academic",sounds:["per","spec","tive"]},
+{w:"responsible",pos:"adjective",ipa:"/rɪˈspɒn.sə.bəl/",emoji:"✅",def:"Doing your jobs well and being someone people can trust.",zh:"负责任的",ex:"A responsible student finishes their homework.",syn:["dependable","reliable"],ant:["careless"],cat:"academic",sounds:["re","spon","si","ble"]},
+{w:"community",pos:"noun",ipa:"/kəˈmjuː.nə.ti/",emoji:"🏘️",def:"A group of people who live in the same place or share something.",zh:"社区",ex:"Our school community helps each other.",syn:["neighbourhood"],ant:[],cat:"academic",sounds:["com","mu","ni","ty"]},
+{w:"function",pos:"noun",ipa:"/ˈfʌŋk.ʃən/",emoji:"⚙️",def:"The special job or use of something.",zh:"功能/作用",ex:"The function of a heart is to pump blood.",syn:["purpose","use","role"],ant:[],cat:"academic",sounds:["func","tion"]},
+{w:"evidence",pos:"noun",ipa:"/ˈev.ɪ.dəns/",emoji:"🔬",def:"Facts that show that something is true.",zh:"证据",ex:"The wet ground is evidence that it rained.",syn:["proof","clue"],ant:[],cat:"academic",sounds:["ev","i","dence"]},
+{w:"pattern",pos:"noun",ipa:"/ˈpæt.ən/",emoji:"🔷",def:"Things that repeat again and again in the same order.",zh:"规律/图案",ex:"Red, blue, red, blue is a colour pattern.",syn:["sequence"],ant:[],cat:"academic",sounds:["pat","tern"]},
+{w:"adapt",pos:"verb",ipa:"/əˈdæpt/",emoji:"🦎",def:"To change so you fit a new place or situation.",zh:"适应",ex:"A camel adapts to live in the hot desert.",syn:["adjust","change"],ant:[],cat:"academic",sounds:["a","dapt"]},
+{w:"organism",pos:"noun",ipa:"/ˈɔː.ɡən.ɪ.zəm/",emoji:"🦠",def:"A living thing, like an animal, plant, or tiny bug.",zh:"生物体",ex:"A tiny ant is a small organism.",syn:["creature","living thing"],ant:[],cat:"academic",sounds:["or","gan","ism"]},
+{w:"habitat",pos:"noun",ipa:"/ˈhæb.ɪ.tæt/",emoji:"🏞️",def:"The natural home where an animal or plant lives.",zh:"栖息地",ex:"The ocean is the habitat of a fish.",syn:["home","environment"],ant:[],cat:"academic",sounds:["hab","i","tat"]},
+{w:"estimate",pos:"verb",ipa:"/ˈes.tɪ.meɪt/",emoji:"🔢",def:"To make a smart guess about a number or amount.",zh:"估计",ex:"Estimate how many marbles are in the jar.",syn:["guess","approximate"],ant:[],cat:"academic",sounds:["es","ti","mate"]},
+{w:"summarize",pos:"verb",ipa:"/ˈsʌm.ə.raɪz/",emoji:"📝",def:"To tell the most important parts in a short way.",zh:"总结",ex:"Summarize the story in two sentences.",syn:["sum up"],ant:[],cat:"academic",sounds:["sum","ma","rize"]},
+{w:"opinion",pos:"noun",ipa:"/əˈpɪn.jən/",emoji:"💭",def:"What a person thinks or feels about something.",zh:"看法/意见",ex:"In my opinion, blue is the best colour.",syn:["view","belief"],ant:["fact"],cat:"academic",sounds:["o","pin","ion"]},
+
+/* ===== 日常物品 / 地点 ===== */
+{w:"book",pos:"noun",ipa:"/bʊk/",emoji:"📚",def:"Pages with words and pictures joined together that we read.",zh:"书",ex:"I borrowed a book from the library.",syn:[],ant:[],cat:"school",sounds:["b","oo","k"]},
+{w:"school",pos:"noun",ipa:"/skuːl/",emoji:"🏫",def:"A place where children go to learn.",zh:"学校",ex:"We learn maths and reading at school.",syn:[],ant:[],cat:"school",sounds:["sch","oo","l"]},
+{w:"pencil",pos:"noun",ipa:"/ˈpen.səl/",emoji:"✏️",def:"A thin wooden tool we use to write and draw.",zh:"铅笔",ex:"I sharpened my pencil before the test.",syn:[],ant:[],cat:"school",sounds:["pen","cil"]},
+{w:"friend",pos:"noun",ipa:"/frend/",emoji:"🧑‍🤝‍🧑",def:"A person you like and enjoy spending time with.",zh:"朋友",ex:"My best friend shares her toys with me.",syn:["pal","buddy"],ant:["enemy"],cat:"people",sounds:["fr","ie","nd"]},
+{w:"family",pos:"noun",ipa:"/ˈfæm.əl.i/",emoji:"👨‍👩‍👧‍👦",def:"The people you live with, like your parents and brothers or sisters.",zh:"家庭",ex:"My family eats dinner together every night.",syn:[],ant:[],cat:"people",sounds:["fam","i","ly"]},
+{w:"house",pos:"noun",ipa:"/haʊs/",emoji:"🏠",def:"A building where people live.",zh:"房子",ex:"We painted our house a bright blue.",syn:["home"],ant:[],cat:"places",sounds:["h","ou","se"]},
+{w:"rocket",pos:"noun",ipa:"/ˈrɒk.ɪt/",emoji:"🚀",def:"A tall machine that flies fast into space.",zh:"火箭",ex:"The rocket zoomed up to the stars.",syn:[],ant:[],cat:"things",sounds:["rock","et"]},
+{w:"treasure",pos:"noun",ipa:"/ˈtreʒ.ər/",emoji:"💎",def:"Gold, jewels, or other special things that are worth a lot.",zh:"宝藏",ex:"The pirates dug up the buried treasure.",syn:["riches"],ant:[],cat:"things",sounds:["trea","sure"]},
+{w:"adventure",pos:"noun",ipa:"/ədˈven.tʃər/",emoji:"🗺️",def:"An exciting trip where something fun or surprising happens.",zh:"冒险",ex:"They went on an adventure in the jungle.",syn:["journey","quest"],ant:[],cat:"things",sounds:["ad","ven","ture"]}
+];
+
+/* ---- 高频词种子列表 SEED (入库后查询时自动补全) ----
+   IB PYP 概念/态度词 + 美国小学 Fry/Dolch 高频词。
+   这些词进词库后，孩子查询/学习时会从词典API拉取释义，
+   词库因此"不为空"，并随使用越来越丰富。 */
+const SEED_WORDS = [
+/* IB PYP 关键概念 & 学习者品质 */
+"form","cause","change","reflection","causation","perspective","responsibility",
+"inquirer","knowledgeable","thinker","communicator","principled","open-minded",
+"caring","risk-taker","balanced","reflective","cooperation","appreciation",
+"commitment","confidence","creativity","curiosity","empathy","enthusiasm",
+"independence","integrity","respect","tolerance","interdependence","sustainability",
+/* 学术 tier-2 (MAP 常见) */
+"analyze","arrange","classify","conclude","define","demonstrate","determine",
+"distinguish","elaborate","emphasize","evaluate","examine","explain","identify",
+"illustrate","infer","interpret","justify","locate","organize","persuade",
+"recognize","represent","sequence","solve","suggest","support","verify",
+"category","characteristic","comparison","conclusion","consequence","detail",
+"difference","example","experience","feature","method","passage","process",
+"purpose","question","reason","result","similar","solution","source","summary",
+/* 数学 */
+"add","subtract","multiply","divide","equal","fraction","decimal","number",
+"angle","triangle","rectangle","circle","square","measure","length","width",
+"height","weight","volume","graph","data","total","amount","quantity","double","half",
+/* 科学 */
+"energy","force","gravity","matter","liquid","solid","gas","melt","freeze",
+"evaporate","cycle","planet","star","galaxy","gravity","magnet","plant","seed",
+"root","stem","leaf","oxygen","carbon","insect","mammal","reptile","predator","prey",
+/* 高频 Fry words */
+"about","above","across","after","again","against","almost","along","already",
+"although","always","among","another","answer","around","because","become",
+"before","began","behind","being","below","between","beyond","both","bring",
+"brought","carry","certain","children","clean","close","cold","color","could",
+"country","course","cried","different","does","done","draw","drink","during",
+"early","earth","eight","either","enough","even","every","example","face",
+"family","father","favorite","field","finally","follow","food","found","four",
+"friend","front","garden","gave","getting","give","goes","gone","govern",
+"great","green","ground","grow","happen","hard","head","hear","heard","heart",
+"heavy","held","high","hold","hour","however","hundred","important","inside",
+"instead","interest","island","keep","kind","king","knew","know","known",
+"language","large","later","laugh","learn","least","leave","left","letter",
+"light","listen","little","live","longer","machine","measure","might","mile",
+"million","mind","minute","money","morning","mother","mountain","move","music",
+"near","need","never","night","nothing","notice","number","ocean","offer",
+"often","once","order","other","outside","paper","passed","past","peace",
+"people","perhaps","picture","piece","plant","please","point","power","present",
+"probably","problem","produce","purpose","question","quick","quiet","quite",
+"reach","ready","really","reason","remember","right","river","round","second",
+"seem","sentence","seven","several","short","should","shown","since","sleep",
+"small","sometimes","sound","space","special","spell","spring","square","start",
+"state","still","stood","story","strong","study","such","sugar","summer",
+"sure","surprise","system","table","teacher","tell","than","their","there",
+"these","thing","think","third","those","though","thought","thousand","three",
+"through","today","together","told","took","toward","travel","trouble","true",
+"turn","under","understand","until","upon","usual","voice","wait","walk",
+"warm","watch","water","weather","week","weight","welcome","went","were",
+"whether","which","while","white","whole","whose","window","winter","without",
+"woman","wonder","word","world","would","write","wrote","year","young"
+];
+
+window.CORE_VOCAB = CORE_VOCAB;
+
+/* ---- 扩充高频词，使词库总量 ≥ 1000（覆盖小学常见名词/动词/形容词 & Fry 高频） ---- */
+const EXTRA_WORDS = [
+// 身体 body
+"head","hair","face","eye","ear","nose","mouth","tooth","teeth","tongue","neck",
+"shoulder","arm","elbow","hand","finger","thumb","leg","knee","foot","feet","toe","skin","bone","brain","blood","stomach",
+// 家庭/人 people
+"mother","father","sister","brother","grandmother","grandfather","aunt","uncle","cousin","parent","child","boy","girl","man","men","woman","women","person","people","neighbor","stranger","captain","pilot","farmer","baker","chef","nurse","police","firefighter","scientist","artist","writer","singer","dancer","player","author",
+// 家居/物品 home & objects
+"door","window","wall","floor","roof","stairs","kitchen","bedroom","bathroom","garden","table","chair","bed","sofa","lamp","mirror","clock","plate","bowl","cup","spoon","fork","knife","bottle","basket","box","blanket","pillow","towel","brush","comb","soap","candle","clock","fan","oven","fridge","kettle","broom","bucket","ladder","hammer","nail","rope","string","button","pocket","wallet","umbrella","glasses","watch","ring","necklace",
+// 衣物 clothes
+"shirt","pants","dress","skirt","jacket","coat","sweater","sock","shoe","boot","hat","cap","glove","scarf","belt","tie","uniform","pajamas",
+// 食物 food
+"meat","beef","pork","fish","chicken","sandwich","salad","soup","noodle","pasta","butter","jam","honey","sugar","salt","pepper","sauce","pie","pancake","muffin","donut","chocolate","icecream","popcorn","peanut","bean","pea","onion","garlic","pumpkin","cabbage","lettuce","mushroom","melon","watermelon","pineapple","mango","coconut","blueberry","raspberry","plum","apricot","fig","date","nut","seed",
+// 动物 animals
+"mouse","rat","hamster","squirrel","deer","goat","donkey","camel","kangaroo","koala","panda","zebra","giraffe","hippo","rhino","crocodile","lizard","gecko","chameleon","dinosaur","dragon","eagle","hawk","parrot","peacock","flamingo","swan","goose","turkey","rooster","hen","chick","crab","lobster","shrimp","octopus","jellyfish","starfish","seal","otter","beaver","hedgehog","mole","bat","moth","ladybug","grasshopper","cricket","caterpillar","worm","snail","slug","scorpion","beetle","wasp","fly","mosquito",
+// 自然/天气 nature & weather
+"sky","earth","land","sea","lake","pond","stream","waterfall","wave","beach","sand","rock","stone","cave","hill","valley","forest","jungle","desert","island","field","meadow","cliff","volcano","glacier","fog","mist","storm","thunder","lightning","hail","frost","dew","breeze","sunrise","sunset","shadow","puddle","mud","dust","smoke","ash",
+// 学校/学习 school
+"class","lesson","teacher","student","homework","test","exam","grade","subject","math","science","history","geography","art","music","reading","writing","spelling","library","desk","board","chalk","marker","eraser","ruler","scissors","glue","crayon","notebook","folder","backpack","lunchbox","bell","recess","playground","gym","assembly","project","report","essay","story","poem","chapter","sentence","paragraph","word","letter","alphabet","vowel","consonant","syllable","rhyme",
+// 时间 time
+"second","minute","hour","day","week","month","year","morning","noon","afternoon","evening","night","midnight","yesterday","today","tomorrow","weekend","holiday","birthday","calendar","season","spring","summer","autumn","winter","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","January","February","March","April","May","June","July","August","September","October","November","December",
+// 颜色/形状/数 color shape number
+"color","red","orange","yellow","green","blue","purple","pink","brown","black","white","gray","gold","silver","shape","circle","square","triangle","rectangle","oval","star","heart","diamond","line","curve","corner","edge","zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","twenty","thirty","fifty","hundred","thousand","first","last","middle","pair","dozen",
+// 地点 places
+"city","town","village","country","street","road","park","zoo","farm","factory","office","shop","store","market","mall","bank","hospital","clinic","airport","station","port","harbor","museum","theater","cinema","stadium","church","temple","palace","tower","tunnel","bridge","crossing","corner","center","downtown","countryside",
+// 交通 transport
+"car","truck","bus","van","taxi","train","subway","tram","bicycle","motorcycle","scooter","airplane","helicopter","ship","boat","ferry","submarine","sailboat","canoe","balloon","wheel","engine","ticket","journey","trip","route","traffic","tunnel","track",
+// 动词 verbs
+"go","come","get","make","take","give","put","keep","let","begin","end","start","stop","open","close","push","pull","carry","hold","drop","throw","catch","kick","hit","touch","feel","smell","taste","hear","see","watch","look","find","lose","search","hide","seek","follow","lead","meet","greet","wave","shake","point","show","tell","ask","answer","speak","talk","whisper","shout","call","name","mean","know","learn","teach","study","remember","forget","understand","explain","describe","wonder","guess","decide","choose","plan","try","practice","train","win","lose","play","work","rest","relax","wait","hurry","rush","move","stay","leave","return","arrive","travel","visit","explore","discover","climb","crawl","slide","spin","roll","bounce","float","sink","fly","land","drive","ride","sail","row","march","wander","escape","chase","gather","collect","share","trade","buy","sell","pay","spend","save","count","measure","weigh","mix","stir","pour","fill","empty","cut","tear","fold","tie","build","fix","break","destroy","paint","draw","color","cover","wrap","clean","wash","dry","brush","sweep","cook","bake","boil","fry","grow","plant","water","feed","care","help","save","protect","guard","rescue","heal","cure","love","like","hate","want","need","wish","hope","dream","imagine","create","invent","design","produce","appear","disappear","change","turn","grow","shrink","melt","freeze","burn","shine","glow","sparkle","ring","sing","dance","laugh","smile","cry","frown","yawn","sneeze","cough","breathe","sleep","wake","dress","eat","drink","chew","swallow","sit","stand","lie","kneel","bend","stretch","reach","grab","squeeze",
+// 形容词 adjectives
+"good","bad","great","nice","kind","mean","cruel","gentle","rough","smooth","soft","hard","strong","weak","heavy","light","tall","short","long","wide","narrow","thick","thin","fat","skinny","round","flat","sharp","dull","clean","dirty","neat","messy","dry","wet","hot","warm","cool","cold","bright","dark","loud","quiet","silent","fast","quick","slow","early","late","new","old","young","fresh","ripe","empty","full","open","closed","high","low","deep","shallow","near","far","easy","difficult","simple","hard","important","special","ordinary","strange","weird","funny","serious","silly","clever","smart","wise","foolish","brave","scared","shy","bold","proud","humble","honest","fair","lucky","famous","popular","rich","poor","busy","lazy","tired","sleepy","hungry","thirsty","healthy","sick","alive","dead","real","fake","true","false","right","wrong","correct","perfect","beautiful","pretty","ugly","cute","handsome","colorful","plain","shiny","sparkly","fuzzy","fluffy","sticky","slippery","bumpy","spotty","stripy","tasty","yummy","delicious","sweet","sour","bitter","salty","spicy","fresh","rotten","amazing","wonderful","awesome","terrible","awful","scary","frightening","exciting","boring","interesting","curious","surprising","magical","mysterious","ancient","modern","wild","tame","fierce","friendly","helpful","useful","useless","careful","careless","polite","rude","cheerful","grumpy","calm","nervous","worried","excited","bored","lonely","jealous","grateful","thankful","hopeful","peaceful",
+// 抽象/学术 abstract
+"idea","thought","memory","feeling","emotion","dream","wish","hope","fear","joy","sorrow","anger","surprise","courage","kindness","honesty","patience","wisdom","truth","lie","secret","mystery","question","answer","problem","solution","reason","cause","effect","result","goal","plan","rule","law","right","wrong","choice","chance","luck","success","failure","danger","safety","health","wealth","power","strength","beauty","peace","war","freedom","justice","friendship","family","love","care","help","gift","surprise","journey","adventure","quest","challenge","mistake","lesson","experience","knowledge","skill","talent","habit","tradition","culture","history","future","past","present"
+];
+SEED_WORDS.push(...EXTRA_WORDS);
+window.SEED_WORDS = SEED_WORDS;
+
+</script>
+<script>
+/* =========================================================================
+   WordPals 数据补充 data.js
+   - WORD_ZH : 每个单词的中文释义（覆盖全部词库，保证“都有中文”）
+   - EMOJI_BIG: 单词的示意图(emoji)，尽量让每个词都有“看得懂的图”
+   两者都用紧凑文本blob存储，加载时解析为对象。
+   ========================================================================= */
+const ZH_BLOB=`
+about 关于；大约
+above 在…上方
+across 穿过；在对面
+adapt 适应
+add 加；增加
+adventure 冒险
+after 在…之后
+afternoon 下午
+again 再一次
+against 反对；靠着
+airplane 飞机
+airport 机场
+alive 活着的
+almost 几乎
+along 沿着
+alphabet 字母表
+already 已经
+although 虽然
+always 总是
+amazing 了不起的；惊人的
+among 在…之中
+amount 数量
+analyze 分析
+ancient 古老的
+anger 愤怒
+angle 角；角度
+another 另一个
+answer 回答；答案
+appear 出现
+apple 苹果
+appreciation 欣赏；感激
+apricot 杏
+april 四月
+arm 手臂
+around 在…周围
+arrange 安排；排列
+arrive 到达
+art 艺术；美术
+artist 艺术家
+ash 灰；灰烬
+ask 问；请求
+assembly 集会；全校集会
+august 八月
+aunt 姑姑；阿姨
+author 作者
+autumn 秋天
+awesome 很棒的
+awful 糟糕的；可怕的
+backpack 背包
+bad 坏的
+bake 烘烤
+baker 面包师
+balanced 平衡的
+balloon 气球
+banana 香蕉
+bank 银行；河岸
+basket 篮子
+bat 蝙蝠；球棒
+bathroom 浴室；卫生间
+beach 海滩
+bean 豆子
+bear 熊
+beautiful 美丽的
+beauty 美；美丽
+beaver 河狸
+because 因为
+become 变成
+bed 床
+bedroom 卧室
+beef 牛肉
+beetle 甲虫
+before 在…之前
+began 开始（begin过去式）
+begin 开始
+behind 在…后面
+being 存在；生物
+bell 铃；钟
+below 在…下方
+belt 腰带
+bend 弯曲
+between 在…之间
+beyond 超过；在…那边
+bicycle 自行车
+big 大的
+birthday 生日
+bitter 苦的
+black 黑色
+blanket 毯子
+blood 血
+blue 蓝色
+blueberry 蓝莓
+board 木板；黑板
+boat 船
+boil 煮沸
+bold 大胆的
+bone 骨头
+book 书
+boot 靴子
+bored 无聊的
+boring 令人厌倦的
+both 两者都
+bottle 瓶子
+bounce 弹跳
+bowl 碗
+box 盒子
+boy 男孩
+brain 大脑
+brave 勇敢的
+bread 面包
+break 打破；休息
+breathe 呼吸
+breeze 微风
+bridge 桥
+bright 明亮的；聪明的
+bring 带来
+broom 扫帚
+brother 兄弟
+brought 带来（bring过去式）
+brown 棕色
+brush 刷子；刷
+bucket 水桶
+build 建造
+bumpy 颠簸的；凹凸不平的
+burn 燃烧
+bus 公共汽车
+busy 忙碌的
+butter 黄油
+butterfly 蝴蝶
+button 纽扣；按钮
+buy 买
+cabbage 卷心菜
+calendar 日历
+call 打电话；呼叫
+calm 平静的
+camel 骆驼
+candle 蜡烛
+canoe 独木舟
+cap 帽子（无檐）
+captain 队长；船长
+car 汽车
+carbon 碳
+care 关心；照顾
+careful 小心的
+careless 粗心的
+caring 有爱心的
+carry 搬运；携带
+cat 猫
+catch 抓住；接住
+category 类别
+caterpillar 毛毛虫
+causation 因果关系
+cause 原因；引起
+cave 山洞
+center 中心
+certain 确定的；某些
+chair 椅子
+chalk 粉笔
+challenge 挑战
+chameleon 变色龙
+chance 机会；可能性
+change 改变
+chapter 章节
+characteristic 特征
+chase 追赶
+cheerful 高兴的
+cheese 奶酪
+chef 厨师
+chew 咀嚼
+chick 小鸡
+chicken 鸡；鸡肉
+child 孩子
+children 孩子们
+chocolate 巧克力
+choice 选择
+choose 选择
+church 教堂
+cinema 电影院
+circle 圆；圆圈
+city 城市
+class 班级；课
+classify 分类
+clean 干净的；打扫
+clever 聪明的
+cliff 悬崖
+climb 爬；攀登
+clinic 诊所
+clock 时钟
+close 关闭；近的
+closed 关闭的
+coat 外套
+coconut 椰子
+cold 冷的；感冒
+collect 收集
+color 颜色
+colorful 多彩的
+comb 梳子
+come 来
+commitment 承诺；投入
+communicator 善于沟通的人
+community 社区
+compare 比较
+comparison 比较
+conclude 得出结论
+conclusion 结论
+confidence 自信
+connect 连接
+consequence 后果
+consonant 辅音
+cook 烹饪；厨师
+cool 凉的；酷的
+cooperation 合作
+corner 角落
+correct 正确的
+cough 咳嗽
+could 能够（can过去式）
+count 数数
+country 国家；乡村
+countryside 乡村
+courage 勇气
+course 课程；过程
+cousin 表（堂）兄弟姐妹
+cover 覆盖；封面
+crab 螃蟹
+crawl 爬行
+crayon 蜡笔
+create 创造
+creativity 创造力
+cricket 蟋蟀；板球
+cried 哭（cry过去式）
+crocodile 鳄鱼
+crossing 十字路口；人行横道
+cruel 残忍的
+cry 哭
+culture 文化
+cup 杯子
+cure 治愈
+curiosity 好奇心
+curious 好奇的
+curve 曲线
+cut 切；剪
+cute 可爱的
+cycle 循环；周期
+dance 跳舞
+dancer 舞者
+danger 危险
+dark 黑暗的
+data 数据
+date 日期；约会
+day 一天；白天
+dead 死的
+december 十二月
+decide 决定
+decimal 小数
+deep 深的
+deer 鹿
+define 定义
+delicious 美味的
+demonstrate 演示；证明
+describe 描述
+desert 沙漠
+design 设计
+desk 书桌
+destroy 摧毁
+detail 细节
+determine 确定；决定
+dew 露水
+diamond 钻石；菱形
+difference 不同；差异
+different 不同的
+difficult 困难的
+dinosaur 恐龙
+dirty 脏的
+disappear 消失
+discover 发现
+distinguish 区分
+divide 分；除
+does 做（do第三人称）
+dog 狗
+dolphin 海豚
+done 完成（do过去分词）
+donkey 驴
+donut 甜甜圈
+door 门
+double 双倍的；两倍
+downtown 市中心
+dozen 一打；十二个
+dragon 龙
+draw 画；拉
+dream 梦；梦想
+dress 连衣裙；穿衣
+drink 喝；饮料
+drive 开车
+drop 掉落；水滴
+dry 干的
+dull 钝的；无趣的
+during 在…期间
+dust 灰尘
+eagle 鹰
+ear 耳朵
+early 早的
+earth 地球；土
+easy 容易的
+eat 吃
+edge 边缘
+effect 效果；影响
+eight 八
+either 任何一个；也（否定）
+elaborate 详细说明
+elbow 手肘
+elephant 大象
+eleven 十一
+emotion 情绪；情感
+empathy 同理心
+emphasize 强调
+empty 空的
+end 结束；末端
+energy 能量
+engine 发动机；引擎
+enough 足够的
+enthusiasm 热情
+equal 相等的
+eraser 橡皮
+escape 逃跑
+essay 文章；作文
+estimate 估计
+evaluate 评估
+evaporate 蒸发
+even 甚至；平的
+evening 傍晚；晚上
+every 每一个
+evidence 证据
+exam 考试
+examine 检查；仔细查看
+example 例子
+excited 兴奋的
+exciting 令人兴奋的
+experience 经验；经历
+explain 解释
+explore 探索
+eye 眼睛
+face 脸
+factory 工厂
+failure 失败
+fair 公平的；集市
+fake 假的
+false 错误的；假的
+family 家庭
+famous 著名的
+fan 风扇；粉丝
+far 远的
+farm 农场
+farmer 农民
+fast 快的
+fat 胖的；脂肪
+father 父亲
+favorite 最喜欢的
+fear 害怕；恐惧
+feature 特征；特点
+february 二月
+feed 喂养
+feel 感觉
+feeling 感觉；情感
+feet 脚（复数）
+ferry 渡船
+field 田野；领域
+fierce 凶猛的
+fifty 五十
+fig 无花果
+fill 装满；填
+finally 最后；终于
+find 找到
+finger 手指
+firefighter 消防员
+first 第一
+fish 鱼
+five 五
+fix 修理
+flamingo 火烈鸟
+flat 平的
+float 漂浮
+floor 地板；楼层
+flower 花
+fluffy 蓬松的；毛茸茸的
+fly 飞；苍蝇
+fog 雾
+fold 折叠
+folder 文件夹
+follow 跟随
+food 食物
+foolish 愚蠢的
+foot 脚
+force 力量；强迫
+forest 森林
+forget 忘记
+fork 叉子
+form 形式；表格；形成
+found 建立；找到（find过去式）
+four 四
+fraction 分数；小部分
+freedom 自由
+freeze 结冰；冻住
+fresh 新鲜的
+friday 星期五
+fridge 冰箱
+friend 朋友
+friendly 友好的
+friendship 友谊
+frightening 吓人的
+front 前面
+frost 霜
+frown 皱眉
+fry 油炸
+full 满的
+function 功能；作用
+funny 有趣的；滑稽的
+future 未来
+fuzzy 模糊的；毛茸茸的
+galaxy 银河；星系
+garden 花园
+garlic 大蒜
+gas 气体；汽油
+gather 聚集；收集
+gave 给（give过去式）
+gecko 壁虎
+gentle 温柔的
+geography 地理
+get 得到
+getting 得到（get进行式）
+gift 礼物
+giraffe 长颈鹿
+girl 女孩
+give 给
+glacier 冰川
+glasses 眼镜
+glove 手套
+glow 发光
+glue 胶水
+go 去
+goal 目标；球门
+goat 山羊
+goes 去（go第三人称）
+gold 金；金色
+gone 走了（go过去分词）
+good 好的
+goose 鹅
+govern 统治；管理
+grab 抓住
+grade 年级；成绩
+grandfather 祖父；外公
+grandmother 祖母；外婆
+graph 图表
+grasshopper 蚱蜢
+grateful 感激的
+gravity 重力
+gray 灰色
+great 伟大的；很棒的
+green 绿色
+greet 问候；迎接
+ground 地面
+grow 生长；成长
+grumpy 脾气坏的
+guard 守卫；保护
+guess 猜
+gym 体育馆；健身房
+habit 习惯
+habitat 栖息地
+hail 冰雹
+hair 头发
+half 一半
+hammer 锤子
+hamster 仓鼠
+hand 手
+handsome 英俊的
+happen 发生
+happy 快乐的
+harbor 港口
+hard 硬的；困难的
+hat 帽子
+hate 讨厌；恨
+hawk 鹰
+head 头
+heal 治愈；愈合
+health 健康
+healthy 健康的
+hear 听见
+heard 听见（hear过去式）
+heart 心；心脏
+heavy 重的
+hedgehog 刺猬
+height 高度
+held 拿着（hold过去式）
+helicopter 直升机
+help 帮助
+helpful 有帮助的
+hen 母鸡
+hide 躲藏；隐藏
+high 高的
+hill 小山
+hippo 河马
+history 历史
+hit 打；撞
+hold 拿着；握住
+holiday 假日；假期
+homework 家庭作业
+honest 诚实的
+honesty 诚实
+honey 蜂蜜
+hope 希望
+hopeful 充满希望的
+hospital 医院
+hot 热的
+hour 小时
+house 房子
+however 然而
+humble 谦虚的
+hundred 一百
+hungry 饿的
+hurry 匆忙
+icecream 冰淇淋
+idea 主意；想法
+identify 识别；辨认
+illustrate 举例说明；图解
+imagine 想象
+important 重要的
+independence 独立
+infer 推断
+inquirer 探究者
+insect 昆虫
+inside 在…里面
+instead 代替；反而
+integrity 正直；诚信
+interest 兴趣
+interesting 有趣的
+interdependence 相互依赖
+interpret 解释；理解
+invent 发明
+investigate 调查
+island 岛
+jacket 夹克
+jam 果酱；堵塞
+january 一月
+jealous 嫉妒的
+jellyfish 水母
+journey 旅程
+joy 欢乐
+july 七月
+jump 跳
+june 六月
+jungle 丛林
+justice 公正；正义
+justify 证明…正当
+kangaroo 袋鼠
+keep 保持；保留
+kettle 水壶
+kick 踢
+kind 善良的；种类
+kindness 善良
+king 国王
+kitchen 厨房
+knee 膝盖
+kneel 跪下
+knew 知道（know过去式）
+knife 刀
+know 知道
+knowledge 知识
+knowledgeable 知识渊博的
+known 知道（know过去分词）
+koala 考拉
+ladder 梯子
+ladybug 瓢虫
+lake 湖
+lamp 灯
+land 陆地；着陆
+language 语言
+large 大的
+last 最后的；持续
+late 迟的；晚的
+later 后来；稍后
+laugh 笑
+law 法律
+lazy 懒惰的
+lead 带领；铅
+leaf 叶子
+learn 学习
+least 最少；至少
+leave 离开
+left 左边；离开（leave过去式）
+leg 腿
+length 长度
+lesson 课；功课
+let 让
+letter 字母；信
+lettuce 生菜
+library 图书馆
+lie 躺；说谎
+light 光；灯；轻的
+lightning 闪电
+like 喜欢；像
+line 线；排队
+liquid 液体
+listen 听
+little 小的；少的
+live 居住；活着
+lizard 蜥蜴
+lobster 龙虾
+locate 找到…的位置
+lonely 孤独的
+long 长的
+longer 更长的
+look 看
+lose 丢失；输
+loud 大声的
+love 爱
+low 低的
+luck 运气
+lucky 幸运的
+lunchbox 午餐盒
+machine 机器
+magical 神奇的；有魔力的
+magnet 磁铁
+make 制造；使
+mall 购物中心
+mammal 哺乳动物
+man 男人
+mango 芒果
+march 三月；行进
+marker 记号笔
+market 市场
+math 数学
+matter 物质；事情
+may 五月；可以
+meadow 草地
+mean 意思是；刻薄的
+measure 测量
+meat 肉
+meet 见面；遇见
+melon 瓜；甜瓜
+melt 融化
+memory 记忆；回忆
+men 男人们
+messy 凌乱的
+method 方法
+middle 中间
+midnight 午夜
+might 可能；力量
+mile 英里
+million 一百万
+mind 头脑；介意
+minute 分钟
+mirror 镜子
+mist 薄雾
+mistake 错误
+mix 混合
+modern 现代的
+mole 鼹鼠；痣
+monday 星期一
+money 钱
+month 月份
+moon 月亮
+morning 早晨
+mosquito 蚊子
+moth 飞蛾
+mother 母亲
+motorcycle 摩托车
+mountain 山
+mouse 老鼠；鼠标
+mouth 嘴
+move 移动
+mud 泥
+muffin 松饼
+multiply 乘；繁殖
+museum 博物馆
+mushroom 蘑菇
+music 音乐
+mysterious 神秘的
+mystery 谜；神秘
+nail 钉子；指甲
+name 名字
+narrow 窄的
+near 近的
+neat 整洁的
+neck 脖子
+necklace 项链
+need 需要
+neighbor 邻居
+nervous 紧张的
+never 从不
+new 新的
+nice 好的；友好的
+night 夜晚
+nine 九
+noodle 面条
+noon 中午
+nose 鼻子
+notebook 笔记本
+nothing 没有什么
+notice 注意到；通知
+november 十一月
+number 数字
+nurse 护士
+nut 坚果
+observe 观察
+ocean 海洋
+october 十月
+octopus 章鱼
+offer 提供；提议
+office 办公室
+often 经常
+old 老的；旧的
+once 一次；曾经
+one 一
+onion 洋葱
+open 打开；开着的
+open-minded 心胸开阔的
+opinion 看法；意见
+orange 橙子；橙色
+order 顺序；命令；点餐
+ordinary 普通的
+organism 生物体
+organize 组织；整理
+other 其他的
+otter 水獭
+outside 在外面
+oval 椭圆形
+oven 烤箱
+owl 猫头鹰
+oxygen 氧气
+paint 油漆；绘画
+pair 一对；一双
+pajamas 睡衣
+palace 宫殿
+pancake 煎饼；薄烤饼
+panda 熊猫
+pants 裤子
+paper 纸
+paragraph 段落
+parent 父母
+park 公园；停车
+parrot 鹦鹉
+passage 段落；通道
+passed 经过（pass过去式）
+past 过去
+pasta 意大利面
+patience 耐心
+pattern 规律；图案
+pay 支付
+pea 豌豆
+peace 和平
+peaceful 和平的；安宁的
+peacock 孔雀
+peanut 花生
+pencil 铅笔
+people 人们
+pepper 胡椒；辣椒
+perfect 完美的
+perhaps 也许
+person 人
+perspective 视角；观点
+persuade 说服
+picture 图片
+pie 派；馅饼
+piece 一块；一片
+pillow 枕头
+pilot 飞行员
+pineapple 菠萝
+pink 粉色
+plain 朴素的；平原
+plan 计划
+planet 行星
+plant 植物；种植
+plate 盘子
+play 玩；演奏
+player 运动员；玩家
+playground 操场
+please 请；使高兴
+plum 李子；梅子
+pocket 口袋
+poem 诗
+point 点；指
+police 警察
+polite 有礼貌的
+pond 池塘
+poor 贫穷的；可怜的
+popcorn 爆米花
+popular 受欢迎的
+pork 猪肉
+port 港口
+pour 倒；倾倒
+power 力量；能量
+practice 练习
+predator 捕食者
+predict 预测
+present 礼物；现在；出席的
+pretty 漂亮的
+prey 猎物
+principled 有原则的
+probably 可能
+problem 问题
+process 过程；处理
+produce 生产；产生
+project 项目；课题
+protect 保护
+proud 骄傲的；自豪的
+puddle 水坑
+pull 拉
+pumpkin 南瓜
+purple 紫色
+purpose 目的
+push 推
+put 放
+quantity 数量
+quest 探索；追寻
+question 问题
+quick 快的
+quiet 安静的
+quite 相当；十分
+rabbit 兔子
+rain 雨
+rainbow 彩虹
+raspberry 覆盆子；树莓
+rat 老鼠
+reach 到达；伸手够
+read 读
+reading 阅读
+ready 准备好的
+real 真实的
+really 真正地；确实
+reason 原因；理由
+recess 课间休息
+recognize 认出；识别
+rectangle 长方形
+red 红色
+reflect 反射；反思
+reflection 反射；反思
+reflective 反思的；爱思考的
+relax 放松
+remember 记得
+report 报告
+represent 代表；表示
+reptile 爬行动物
+rescue 营救
+respect 尊重
+responsibility 责任
+responsible 负责任的
+rest 休息；其余
+result 结果
+return 返回；归还
+rhino 犀牛
+rhyme 押韵
+rich 富有的
+ride 骑；乘
+right 右边；正确的；权利
+ring 戒指；铃响
+ripe 成熟的
+risk-taker 敢于冒险的人
+river 河流
+road 路
+rock 岩石；摇动
+rocket 火箭
+roll 滚动；卷
+roof 屋顶
+rooster 公鸡
+root 根
+rope 绳子
+rotten 腐烂的
+rough 粗糙的
+round 圆的
+route 路线
+row 排；划船
+rude 粗鲁的
+rule 规则；统治
+ruler 尺子；统治者
+run 跑
+rush 匆忙；冲
+sad 伤心的
+safety 安全
+sail 航行；帆
+sailboat 帆船
+salad 沙拉
+salt 盐
+salty 咸的
+sand 沙子
+sandwich 三明治
+saturday 星期六
+sauce 酱；调味汁
+save 拯救；节省
+scared 害怕的
+scarf 围巾
+scary 吓人的
+school 学校
+science 科学
+scientist 科学家
+scissors 剪刀
+scooter 滑板车
+scorpion 蝎子
+sea 海
+seal 海豹；密封
+search 搜索；寻找
+season 季节
+second 第二；秒
+secret 秘密
+see 看见
+seed 种子
+seek 寻找
+seem 似乎
+sell 卖
+sentence 句子
+september 九月
+sequence 顺序；序列
+serious 严肃的；严重的
+seven 七
+several 几个
+shadow 影子
+shake 摇动；握（手）
+shallow 浅的
+shape 形状
+share 分享
+sharp 锋利的；尖的
+shine 发光；照耀
+shiny 闪亮的
+ship 船
+shirt 衬衫
+shoe 鞋
+shop 商店；购物
+short 短的；矮的
+should 应该
+shoulder 肩膀
+shout 喊叫
+show 展示；表演
+shown 展示（show过去分词）
+shrimp 虾
+shrink 收缩；缩小
+shy 害羞的
+sick 生病的
+silent 沉默的；安静的
+silly 傻的
+silver 银；银色
+similar 相似的
+simple 简单的
+since 自从；因为
+sing 唱歌
+singer 歌手
+sink 下沉；水槽
+sister 姐妹
+sit 坐
+six 六
+skill 技能
+skin 皮肤
+skinny 瘦的
+skirt 裙子
+sky 天空
+sleep 睡觉
+sleepy 困的
+slide 滑动；滑梯
+slippery 滑的
+slow 慢的
+slug 鼻涕虫；蛞蝓
+small 小的
+smart 聪明的
+smell 闻；气味
+smile 微笑
+smoke 烟；吸烟
+smooth 光滑的
+snail 蜗牛
+sneeze 打喷嚏
+soap 肥皂
+sock 袜子
+sofa 沙发
+soft 柔软的
+solid 固体；结实的
+solution 解决方法；溶液
+solve 解决
+sometimes 有时
+sorrow 悲伤
+sound 声音
+soup 汤
+sour 酸的
+source 来源；源头
+space 空间；太空
+sparkle 闪烁
+sparkly 闪闪发光的
+speak 说话
+special 特别的
+spell 拼写
+spelling 拼写
+spend 花费
+spicy 辣的
+spin 旋转
+spoon 勺子
+spotty 有斑点的
+spring 春天；弹簧
+square 正方形；广场
+squeeze 挤；捏
+squirrel 松鼠
+stadium 体育场
+stairs 楼梯
+stand 站立
+star 星星；明星
+starfish 海星
+start 开始
+state 状态；州；陈述
+station 车站
+stay 停留
+stem 茎；干
+sticky 黏的
+still 仍然；静止的
+stir 搅拌
+stomach 胃；肚子
+stone 石头
+stood 站立（stand过去式）
+stop 停止
+store 商店；储存
+storm 暴风雨
+story 故事
+strange 奇怪的
+stranger 陌生人
+strawberry 草莓
+stream 小溪；流
+street 街道
+strength 力量；力气
+stretch 伸展；拉长
+string 细绳；线
+stripy 有条纹的
+strong 强壮的
+student 学生
+study 学习；书房
+subject 科目；主题
+submarine 潜水艇
+subtract 减
+subway 地铁
+success 成功
+such 这样的
+sugar 糖
+suggest 建议
+summarize 总结
+summary 摘要；总结
+summer 夏天
+sun 太阳
+sunday 星期日
+sunrise 日出
+sunset 日落
+support 支持
+sure 确定的
+surprise 惊讶；惊喜
+surprising 令人惊讶的
+sustainability 可持续性
+swallow 吞咽；燕子
+swan 天鹅
+sweater 毛衣
+sweep 扫
+sweet 甜的
+syllable 音节
+system 系统
+table 桌子；表格
+take 拿；带
+talent 才能；天赋
+talk 说话；交谈
+tall 高的
+tame 驯服的
+taste 尝；味道
+tasty 美味的
+taxi 出租车
+teach 教
+teacher 老师
+tear 眼泪；撕
+teeth 牙齿（复数）
+tell 告诉
+temple 寺庙
+ten 十
+terrible 可怕的；糟糕的
+test 测试；考试
+than 比
+thankful 感激的
+theater 剧院；戏院
+their 他们的
+there 那里
+these 这些
+thick 厚的；粗的
+thin 薄的；瘦的
+thing 东西；事情
+think 思考；认为
+thinker 思考者
+third 第三
+thirsty 渴的
+thirty 三十
+those 那些
+though 虽然
+thought 想法；思考（think过去式）
+thousand 一千
+three 三
+through 穿过；通过
+throw 扔；抛
+thumb 拇指
+thunder 雷
+thursday 星期四
+ticket 票
+tie 领带；系；平局
+tiger 老虎
+tired 累的
+today 今天
+toe 脚趾
+together 一起
+told 告诉（tell过去式）
+tolerance 宽容；容忍
+tomorrow 明天
+tongue 舌头
+took 拿（take过去式）
+tooth 牙齿
+total 总数；全部的
+touch 触摸
+toward 朝；向
+towel 毛巾
+tower 塔
+town 城镇
+track 轨道；跟踪
+trade 贸易；交换
+tradition 传统
+traffic 交通
+train 火车；训练
+tram 有轨电车
+travel 旅行
+treasure 宝藏
+tree 树
+triangle 三角形
+trip 旅行；绊倒
+trouble 麻烦
+truck 卡车
+true 真的
+truth 真相；真理
+try 尝试；努力
+tuesday 星期二
+tunnel 隧道
+turkey 火鸡
+turn 转动；轮到
+twelve 十二
+twenty 二十
+two 二
+ugly 丑的
+umbrella 雨伞
+uncle 叔叔；舅舅
+under 在…下面
+understand 理解；懂
+uniform 制服；校服
+until 直到
+upon 在…之上
+useful 有用的
+useless 没用的
+usual 通常的
+valley 山谷
+van 厢式货车
+verify 核实；证实
+village 村庄
+visit 拜访；参观
+voice 嗓音；声音
+volcano 火山
+volume 体积；音量
+vowel 元音
+wait 等待
+wake 醒来
+walk 走路
+wall 墙
+wallet 钱包
+wander 漫步；闲逛
+want 想要
+war 战争
+warm 温暖的
+wash 洗
+wasp 黄蜂
+watch 看；手表
+water 水
+waterfall 瀑布
+watermelon 西瓜
+wave 波浪；挥手
+weak 虚弱的
+wealth 财富
+weather 天气
+wednesday 星期三
+week 星期；周
+weekend 周末
+weigh 称重
+weight 重量
+weird 奇怪的
+welcome 欢迎
+went 去（go过去式）
+were 是（are过去式）
+wet 湿的
+wheel 轮子
+whether 是否
+which 哪一个
+while 当…的时候
+whisper 低语；耳语
+white 白色
+whole 整个的
+whose 谁的
+wide 宽的
+width 宽度
+wild 野生的；狂野的
+win 赢
+window 窗户
+winter 冬天
+wisdom 智慧
+wise 明智的；聪明的
+wish 希望；愿望
+without 没有
+woman 女人
+women 女人们
+wonder 想知道；惊奇
+wonderful 精彩的；极好的
+word 单词；词
+work 工作
+world 世界
+worm 虫子；蠕虫
+worried 担心的
+would 将会（will过去式）
+wrap 包裹
+write 写
+writer 作家
+writing 写作
+wrong 错误的
+wrote 写（write过去式）
+yawn 打哈欠
+year 年
+yellow 黄色
+yesterday 昨天
+young 年轻的；幼小的
+yummy 好吃的
+zebra 斑马
+zero 零
+zoo 动物园
+`;
+
+/* ---- 示意图 emoji（尽量覆盖更多词） ---- */
+const EMOJI_BLOB=`
+about 💬|above ⬆️|across ↔️|adapt 🦎|add ➕|adventure 🗺️|after ⏩|afternoon 🌇|again 🔁|against 🚫|airplane ✈️|airport 🛫|alive 💓|almost 〰️|along ➡️|alphabet 🔤|already ✅|always ♾️|amazing 🤩|amount 📦|analyze 🔬|ancient 🏛️|anger 😠|angle 📐|another ➕|answer 💡|appear 👀|apple 🍎|apricot 🍑|april 🌷|arm 💪|around 🔄|arrange 📋|arrive 🛬|art 🎨|artist 👨‍🎨|ash 🌋|ask ❓|assembly 🙋|august ☀️|aunt 👩|author ✍️|autumn 🍂|awesome 🤩|awful 🤢
+backpack 🎒|bad 👎|bake 🧁|baker 👨‍🍳|balanced ⚖️|balloon 🎈|banana 🍌|bank 🏦|basket 🧺|bat 🦇|bathroom 🛁|beach 🏖️|bean 🫘|bear 🐻|beautiful 🌸|beauty 💃|beaver 🦫|bed 🛏️|bedroom 🛏️|beef 🥩|beetle 🪲|bell 🔔|belt 👖|bend 🤸|bicycle 🚲|big 🐘|birthday 🎂|bitter 😖|black ⚫|blanket 🛌|blood 🩸|blue 🔵|blueberry 🫐|board 📋|boat ⛵|boil ♨️|bold 💪|bone 🦴|book 📚|boot 🥾|bored 😑|boring 🥱|bottle 🍼|bounce ⛹️|bowl 🥣|box 📦|boy 👦|brain 🧠|brave 🦸|bread 🍞|break 💔|breathe 😮‍💨|breeze 🍃|bridge 🌉|bright 💡|bring 🤲|broom 🧹|brother 👦|brown 🟤|brush 🖌️|bucket 🪣|build 🏗️|burn 🔥|bus 🚌|busy 🏃|butter 🧈|butterfly 🦋|button 🔘|buy 🛒
+cabbage 🥬|calendar 📅|call 📞|calm 😌|camel 🐫|candle 🕯️|canoe 🛶|cap 🧢|captain 🧑‍✈️|car 🚗|care 🤲|cat 🐱|catch 🥎|caterpillar 🐛|cause ➡️|cave 🕳️|center 🎯|chair 🪑|chalk 🖍️|challenge 🏔️|chameleon 🦎|chance 🎲|change 🔄|chapter 📖|chase 🏃|cheerful 😄|cheese 🧀|chef 👨‍🍳|chew 😋|chick 🐤|chicken 🐔|child 🧒|children 🧒|chocolate 🍫|choice 🤷|church ⛪|cinema 🎬|circle ⭕|city 🏙️|class 👩‍🏫|clean 🧼|clever 🧠|cliff 🧗|climb 🧗|clinic 🏥|clock 🕐|close 🚪|coat 🧥|coconut 🥥|cold 🧊|collect 🗃️|color 🌈|colorful 🌈|comb 💇|come 👋|community 🏘️|compare ⚖️|cook 🍳|cool 😎|corner 📐|correct ✅|cough 🤧|count 🔢|country 🌍|courage 🦁|cousin 👧|cover 🛡️|crab 🦀|crawl 🐛|crayon 🖍️|create 🎨|cricket 🦗|crocodile 🐊|crossing 🚸|cruel 😈|cry 😭|culture 🎭|cup 🥤|cure 💊|curious 🔍|curve 〰️|cut ✂️|cute 🥰|cycle 🔄
+dance 💃|dancer 🕺|danger ⚠️|dark 🌑|data 📊|date 📅|day ☀️|dead 💀|december 🎄|decide 🤔|deep 🌊|deer 🦌|delicious 😋|describe 💬|desert 🏜️|design ✏️|desk 🪑|destroy 💥|detail 🔍|dew 💧|diamond 💎|different 🔀|difficult 😣|dinosaur 🦕|dirty 🧹|disappear 💨|divide ➗|dog 🐶|dolphin 🐬|donkey 🫏|donut 🍩|door 🚪|double ✌️|dragon 🐉|draw ✏️|dream 💭|dress 👗|drink 🥤|drive 🚗|drop 💧|dry 🌵|dust 💨
+eagle 🦅|ear 👂|early 🌅|earth 🌍|easy 👍|eat 🍽️|edge 📐|effect ✨|eight 8️⃣|elbow 💪|elephant 🐘|eleven 1️⃣1️⃣|emotion 😊|empathy 🤝|empty 📭|end 🏁|energy ⚡|engine 🚂|enough 🆗|enthusiasm 🎉|equal 🟰|eraser 🧽|escape 🏃|essay 📝|estimate 🔢|evaluate 📋|evaporate ♨️|evening 🌆|every 💯|evidence 🔍|exam 📝|examine 🔬|example 📋|excited 🤗|exciting 🎢|experience 🌟|explain 🗣️|explore 🧭|eye 👁️
+face 😀|factory 🏭|failure 📉|fair 🎡|fake 🎭|family 👨‍👩‍👧‍👦|famous ⭐|fan 🌀|far 🔭|farm 🚜|farmer 👨‍🌾|fast ⚡|fat 🍔|father 👨|favorite ⭐|fear 😱|february 💝|feed 🍼|feel 🤲|feeling 💗|feet 🦶|ferry ⛴️|field 🌾|fierce 🦁|fifty 5️⃣0️⃣|fig 🟣|fill 🫗|find 🔍|finger 👆|firefighter 🧑‍🚒|first 🥇|fish 🐟|five 5️⃣|fix 🔧|flamingo 🦩|flat ⬜|float 🎈|floor 🟫|flower 🌸|fluffy ☁️|fly 🪰|fog 🌫️|fold 📃|folder 📁|follow 👣|food 🍲|foot 🦶|force 💪|forest 🌲|forget 🤔|fork 🍴|form 📋|four 4️⃣|fraction ½|freedom 🕊️|freeze 🥶|fresh 🥬|friday 5️⃣|fridge 🧊|friend 🧑‍🤝‍🧑|friendly 🤗|friendship 🤝|frightening 👻|front ⏮️|frost ❄️|frown ☹️|fry 🍳|full 🈵|function ⚙️|funny 😂|future 🔮|fuzzy 🧸
+galaxy 🌌|garden 🌻|garlic 🧄|gas 💨|gather 🤝|gecko 🦎|gentle 🕊️|geography 🗺️|get 🎁|gift 🎁|giraffe 🦒|girl 👧|give 🎁|glacier 🏔️|glasses 👓|glove 🧤|glow ✨|glue 🩹|go 🏃|goal 🥅|goat 🐐|gold 🥇|good 👍|goose 🪿|grab ✊|grade 📝|grandfather 👴|grandmother 👵|graph 📊|grasshopper 🦗|grateful 🙏|gravity 🍎|gray ⬜|great 👍|green 🟢|greet 👋|ground 🟫|grow 🌱|grumpy 😤|guard 💂|guess 🤔|gym 🏋️
+habit 🔁|habitat 🏞️|hail 🧊|hair 💇|half 🌗|hammer 🔨|hamster 🐹|hand ✋|handsome 🤵|happen ⚡|happy 😄|harbor ⚓|hard 🪨|hat 🎩|hate 😡|hawk 🦅|head 🗣️|heal 💊|health 💪|healthy 🥗|hear 👂|heart ❤️|heavy 🏋️|hedgehog 🦔|height 📏|helicopter 🚁|help 🆘|helpful 🤝|hen 🐔|hide 🙈|high ⬆️|hill ⛰️|hippo 🦛|history 📜|hit 👊|hold 🤝|holiday 🏖️|homework 📝|honest 🙆|honey 🍯|hope 🌟|hospital 🏥|hot 🔥|hour ⏰|house 🏠|hundred 💯|hungry 🍽️|hurry 🏃
+icecream 🍦|idea 💡|identify 🔍|illustrate 🖼️|imagine 💭|important ❗|independence 🦅|insect 🐛|inside 📥|integrity 🛡️|interest 🤔|interesting 🤓|invent 💡|investigate 🕵️|island 🏝️
+jacket 🧥|jam 🍓|january ❄️|jealous 😒|jellyfish 🪼|journey 🧳|joy 😊|july 🎆|jump 🤸|june ☀️|jungle 🌴|justice ⚖️
+kangaroo 🦘|keep 🤲|kettle 🫖|kick 🦵|kind 💗|kindness 💝|king 🤴|kitchen 🍳|knee 🦵|kneel 🧎|knife 🔪|know 🧠|knowledge 📚|koala 🐨
+ladder 🪜|ladybug 🐞|lake 🏞️|lamp 💡|land 🌍|language 🗣️|large 🐘|last 🏁|late ⏰|laugh 😂|law ⚖️|lazy 😴|lead 🚶|leaf 🍃|learn 📚|leave 👋|leg 🦵|length 📏|lesson 📖|letter ✉️|lettuce 🥬|library 📚|lie 🛌|light 💡|lightning ⚡|like 👍|line 📏|liquid 💧|listen 👂|little 🐜|live 🏠|lizard 🦎|lobster 🦞|lonely 😔|long 📏|look 👀|lose 📉|loud 📢|love ❤️|low ⬇️|luck 🍀|lucky 🍀|lunchbox 🍱
+machine ⚙️|magical ✨|magnet 🧲|make 🔨|mall 🏬|mammal 🐾|man 👨|mango 🥭|march 🥁|marker 🖊️|market 🏪|math ➗|matter 🧱|meadow 🌼|mean 😠|measure 📏|meat 🍖|meet 🤝|melon 🍈|melt 🫠|memory 🧠|men 👨|messy 🌪️|method 📋|middle 🎯|midnight 🌃|mile 📏|million 🔢|mind 🧠|minute ⏱️|mirror 🪞|mist 🌫️|mistake ❌|mix 🌀|modern 🏙️|mole 🦫|money 💰|month 📅|moon 🌙|morning 🌅|mosquito 🦟|moth 🦋|mother 👩|motorcycle 🏍️|mountain ⛰️|mouse 🐭|mouth 👄|move 🏃|mud 🟤|muffin 🧁|multiply ✖️|museum 🏛️|mushroom 🍄|music 🎵|mysterious 🔮|mystery ❓
+nail 🔩|name 🏷️|narrow ↔️|near 📍|neat ✨|neck 🦒|necklace 📿|need 🙏|neighbor 🏘️|nervous 😰|never 🚫|new 🆕|nice 😊|night 🌃|nine 9️⃣|noodle 🍜|noon 🌞|nose 👃|notebook 📓|nothing 0️⃣|notice 📢|november 🍁|number 🔢|nurse 👩‍⚕️|nut 🥜
+observe 👀|ocean 🌊|october 🎃|octopus 🐙|offer 🤲|office 🏢|often 🔁|old 👴|one 1️⃣|onion 🧅|open 🔓|opinion 💭|orange 🍊|order 📋|ordinary 😐|organism 🦠|organize 🗂️|other 🔀|otter 🦦|outside 🌳|oval 🥚|oven 🔥|owl 🦉|oxygen 💨
+paint 🎨|pair 👯|pajamas 🩳|palace 🏰|pancake 🥞|panda 🐼|pants 👖|paper 📄|paragraph 📃|parent 👨‍👩‍👧|park 🏞️|parrot 🦜|passage 🚪|past ⏪|pasta 🍝|patience ⏳|pattern 🔷|pay 💳|pea 🟢|peace ☮️|peaceful 🕊️|peacock 🦚|peanut 🥜|pencil ✏️|people 👥|pepper 🌶️|perfect 💯|person 🧑|perspective 🧠|persuade 🗣️|picture 🖼️|pie 🥧|piece 🧩|pillow 🛏️|pilot 🧑‍✈️|pineapple 🍍|pink 🩷|plain ⬜|plan 📋|planet 🪐|plant 🌱|plate 🍽️|play 🎮|player ⚽|playground 🛝|please 🙏|plum 🟣|pocket 👖|poem 📜|point 👉|police 👮|polite 🙇|pond 🏞️|poor 💸|popcorn 🍿|popular 🌟|pork 🥓|port ⚓|pour 🫗|power ⚡|practice 🔁|predator 🦁|predict 🔮|present 🎁|pretty 🌸|prey 🦌|probably 🤔|problem ❓|process ⚙️|produce 🏭|project 📊|protect 🛡️|proud 😤|puddle 💧|pull 🪢|pumpkin 🎃|purple 🟣|purpose 🎯|push 🫷|put 📥
+quantity 🔢|quest 🗺️|question ❓|quick ⚡|quiet 🤫|quite 👌
+rabbit 🐰|rain 🌧️|rainbow 🌈|raspberry 🫐|rat 🐀|reach 🙆|read 📖|reading 📚|ready 🟢|real ✅|reason 💡|recess 🛝|recognize 🔍|rectangle ▭|red 🔴|reflect 🪞|relax 😌|remember 🧠|report 📑|reptile 🦎|rescue 🚑|respect 🙏|responsibility ✅|responsible ✅|rest 😴|result 🏆|return ↩️|rhino 🦏|rhyme 🎵|rich 💰|ride 🚴|right ➡️|ring 💍|ripe 🍎|river 🏞️|road 🛣️|rock 🪨|rocket 🚀|roll 🎲|roof 🏠|rooster 🐓|root 🌱|rope 🪢|rotten 🤢|rough 🪨|round ⭕|route 🗺️|row 🚣|rude 😤|rule 📏|ruler 📏|run 🏃|rush 💨
+sad 😢|safety 🦺|sail ⛵|sailboat ⛵|salad 🥗|salt 🧂|salty 🧂|sand 🏖️|sandwich 🥪|sauce 🥫|save 💾|scared 😨|scarf 🧣|scary 👻|school 🏫|science 🔬|scientist 👩‍🔬|scissors ✂️|scooter 🛴|scorpion 🦂|sea 🌊|seal 🦭|search 🔍|season 🍂|second ⏱️|secret 🤫|see 👀|seed 🌱|seek 🔍|sell 🏷️|sentence 📝|september 🍁|sequence 🔢|serious 😐|seven 7️⃣|several 🔢|shadow 👤|shake 🤝|shallow 〰️|shape 🔷|share 🤝|sharp 🔪|shine ✨|shiny ✨|ship 🚢|shirt 👕|shoe 👟|shop 🏪|short 📏|shoulder 💪|shout 📢|show 🎭|shrimp 🦐|shrink 🔽|shy 😳|sick 🤒|silent 🤫|silly 🤪|silver 🥈|similar 🟰|simple 👌|sing 🎤|singer 🎙️|sink 🚰|sister 👧|sit 🪑|six 6️⃣|skill 🎯|skin 🖐️|skinny 📏|skirt 👗|sky ☁️|sleep 😴|sleepy 🥱|slide 🛝|slippery 🧊|slow 🐢|slug 🐌|small 🐜|smart 🧠|smell 👃|smile 😊|smoke 💨|smooth 🧊|snail 🐌|sneeze 🤧|soap 🧼|sock 🧦|sofa 🛋️|soft 🧸|solid 🧱|solution 💡|solve ✅|sorrow 😢|sound 🔊|soup 🍲|sour 🍋|source 💧|space 🌌|sparkle ✨|sparkly ✨|speak 🗣️|special 🌟|spell 🔤|spelling 🔤|spend 💸|spicy 🌶️|spin 🌀|spoon 🥄|spring 🌷|square ⬜|squeeze 🤏|squirrel 🐿️|stadium 🏟️|stairs 🪜|stand 🧍|star ⭐|starfish ⭐|start 🏁|state 🗺️|station 🚉|stay 🛑|stem 🌱|sticky 🍯|stir 🌀|stomach 🫃|stone 🪨|stop 🛑|store 🏪|storm ⛈️|story 📖|strange 🤨|stranger 🚶|strawberry 🍓|stream 🏞️|street 🛣️|strength 💪|stretch 🤸|string 🧵|strong 💪|student 🧑‍🎓|study 📚|subject 📘|submarine 🚇|subtract ➖|subway 🚇|success 🏆|sugar 🍬|suggest 💬|summarize 📝|summary 📋|summer ☀️|sun ☀️|sunrise 🌅|sunset 🌇|support 🤝|sure 👍|surprise 🎉|swallow 🐦|swan 🦢|sweater 🧶|sweep 🧹|sweet 🍬|syllable 🔤|system ⚙️
+table 🪑|take ✋|talent 🌟|talk 💬|tall 📏|tame 🐕|taste 👅|tasty 😋|taxi 🚕|teach 👩‍🏫|teacher 👩‍🏫|tear 😢|teeth 🦷|tell 🗣️|temple 🛕|ten 🔟|terrible 😱|test 📝|thankful 🙏|theater 🎭|there 📍|thick 📚|thin 📏|thing 📦|think 🤔|thinker 🤔|third 🥉|thirsty 🥤|thirty 3️⃣0️⃣|though 🤷|thought 💭|thousand 🔢|three 3️⃣|throw 🤾|thumb 👍|thunder ⛈️|ticket 🎫|tie 👔|tiger 🐯|tired 😴|today 📅|toe 🦶|together 🤝|tolerance 🤝|tomorrow 📆|tongue 👅|tooth 🦷|total 🔢|touch ✋|towel 🧖|tower 🗼|town 🏘️|track 🛤️|trade 🤝|tradition 🎎|traffic 🚦|train 🚆|tram 🚊|travel 🧳|treasure 💎|tree 🌳|triangle 🔺|trip 🧳|trouble ⚠️|truck 🚚|true ✅|truth 💯|try 💪|tunnel 🚇|turkey 🦃|turn 🔄|twelve 1️⃣2️⃣|twenty 2️⃣0️⃣|two 2️⃣
+ugly 🫣|umbrella ☂️|uncle 👨|under ⬇️|understand 💡|uniform 👔|useful 🔧|useless 🚮
+valley 🏞️|van 🚐|verify ✅|village 🏘️|visit 🚪|voice 🗣️|volcano 🌋|volume 🔊|vowel 🔤
+wait ⏳|wake ⏰|walk 🚶|wall 🧱|wallet 👛|wander 🚶|want 🙋|war ⚔️|warm 🌡️|wash 🚿|wasp 🐝|watch ⌚|water 💧|waterfall 🏞️|watermelon 🍉|wave 🌊|weak 🥀|wealth 💰|weather 🌦️|week 📅|weekend 🎉|weigh ⚖️|weight 🏋️|weird 🤪|welcome 🤗|wet 💧|wheel 🛞|whisper 🤫|white ⚪|whole 🟢|wide ↔️|width 📏|wild 🐅|win 🏆|window 🪟|winter ❄️|wisdom 🦉|wise 🦉|wish 🌟|woman 👩|women 👩|wonder 🤔|wonderful 🌟|word 🔤|work 💼|world 🌍|worm 🪱|worried 😟|wrap 🎁|write ✍️|writer ✍️|writing 📝|wrong ❌
+yawn 🥱|year 📅|yellow 🟡|yesterday 📆|young 👶|yummy 😋|zebra 🦓|zero 0️⃣|zoo 🦁
+although 🔀|among 👥|appreciation 👏|because ➡️|become 🔄|before ⏮️|began ▶️|begin ▶️|behind 🔙|being 🌟|below ⬇️|between ↔️|beyond 🔭|both ✌️|brought 🤲|bumpy 🌋|carbon ⚫|careful ⚠️|careless 🙈|caring 💗|carry 🎒|category 🗂️|causation 🔗|certain ✅|characteristic 🏷️|choose ✅|classify 🗂️|closed 🔒|commitment 🤞|communicator 🗣️|comparison ⚖️|conclude 🏁|conclusion 🏁|confidence 😎|connect 🔗|consequence ➡️|consonant 🔤|cooperation 🤝|could 💪|countryside 🌾|course 📚|creativity 🎨|cried 😭|curiosity 🔍|decimal 🔢|define 📖|demonstrate 👨‍🏫|determine 🎯|difference 🔀|discover 🔦|distinguish 🔍|does ✅|done ✅|downtown 🏙️|dozen 🥚|dull 😑|during ⏳|either 🤷|elaborate 💬|emphasize ❗|even ⚖️|false ❌|feature ⭐|finally 🏁|foolish 🤪|found 🔍|gave 🎁|getting 📥|goes 🏃|gone 💨|govern 👑|heard 👂|held ✊|honesty 🙆|hopeful 🌟|however 🔄|humble 🙏|infer 🧩|inquirer 🔍|instead 🔄|interdependence 🔗|interpret 💬|justify ⚖️|knew 🧠|knowledgeable 🎓|known 🌟|later ⏭️|least 🔽|left ⬅️|let 🆗|locate 📍|longer 📏|may 🌼|might 💪|monday 📅|once 1️⃣|open-minded 🧠|passed ✅|perhaps 🤔|principled 🛡️|really ❗|reflection 🪞|reflective 🤔|represent 🪧|risk-taker 🧗|saturday 📅|seem 🤔|should ☝️|shown 👁️|since ⏪|sometimes 🔄|spotty 🐆|still 🛑|stood 🧍|stripy 🦓|such 👉|sunday 📅|surprising 😲|sustainability ♻️|than ⚖️|their 👥|these 👉|those 👉|through 🚇|thursday 📅|told 🗣️|took ✋|toward ➡️|tuesday 📅|until ⏳|upon ⬆️|usual 🔁|wednesday 📅|went 🏃|were 📜|whether 🤷|which ❓|while ⏳|whose ❓|without 🚫|would 💭|wrote ✍️
+`;
+
+function parsePairs(blob, sep){
+  const map={};
+  blob.trim().split(/\n+/).forEach(line=>{
+    line.trim().split('|').forEach(pair=>{
+      pair=pair.trim(); if(!pair)return;
+      const i=pair.indexOf(sep);
+      if(i>0){ map[pair.slice(0,i).trim().toLowerCase()] = pair.slice(i+1).trim(); }
+    });
+  });
+  return map;
+}
+window.WORD_ZH = parsePairs(ZH_BLOB, ' ');
+window.EMOJI_BIG = parsePairs(EMOJI_BLOB, ' ');
+
+window.AVATAR_URI = "data:image/png;base64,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";
+
+</script>
+<script>
+/* =========================================================================
+   WordPals  app.js  —— 全部逻辑
+   数据本地保存(localStorage)，离线也能背词与游戏；查新词时联网更丰富。
+   ========================================================================= */
+const WP = {
+  core: {},          // word -> rich entry
+  bank: {},          // word -> {status,addedAt,reviews,correct,wrong,def,ipa,emoji,...}
+  state: {},
+  cache: {},         // API 查询缓存
+};
+
+/* ---------- 头像：优先用真实照片，没有则退回卡通形象（见文件后部 MASCOT_SVG） ---------- */
+function avatarHTML(){ return window.AVATAR_URI
+  ? `<img class="avatarImg" src="${window.AVATAR_URI}" alt="WordPals">`
+  : MASCOT_SVG; }
+
+/* ---------- 吉祥物：戴耳机、笑眯眯的卡通男孩（原创卡通形象，作为照片缺失时的备用） ---------- */
+const MASCOT_SVG = `<svg class="mascotSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="WordPals 小伙伴">
+  <circle cx="60" cy="60" r="58" fill="#ffe7c2"/>
+  <circle cx="60" cy="60" r="58" fill="none" stroke="#ffd29b" stroke-width="3"/>
+  <!-- 耳机头梁 -->
+  <path d="M22 58 A38 40 0 0 1 98 58" fill="none" stroke="#5a4a8a" stroke-width="7" stroke-linecap="round"/>
+  <!-- 脸 -->
+  <ellipse cx="60" cy="66" rx="30" ry="31" fill="#ffd9b3"/>
+  <!-- 头发：短而有立体感 -->
+  <path d="M31 52 C30 30 48 22 60 22 C72 22 90 30 89 52 C84 44 78 41 73 42 C70 36 64 35 60 35 C56 35 50 36 47 42 C42 41 36 44 31 52 Z" fill="#4a3b2a"/>
+  <path d="M60 22 C66 24 70 28 71 34 C68 31 64 30 60 30 Z" fill="#3a2d20"/>
+  <!-- 耳罩 -->
+  <rect x="16" y="54" width="16" height="24" rx="8" fill="#6b5bb5"/>
+  <rect x="88" y="54" width="16" height="24" rx="8" fill="#6b5bb5"/>
+  <!-- 笑眯眯的眼睛 -->
+  <path d="M45 62 Q50 56 55 62" fill="none" stroke="#3a2d20" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M65 62 Q70 56 75 62" fill="none" stroke="#3a2d20" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- 腮红 -->
+  <circle cx="44" cy="74" r="5" fill="#ffb3b3" opacity="0.7"/>
+  <circle cx="76" cy="74" r="5" fill="#ffb3b3" opacity="0.7"/>
+  <!-- 大笑的嘴 -->
+  <path d="M48 76 Q60 90 72 76 Q60 84 48 76 Z" fill="#c0392b"/>
+  <path d="M50 77 Q60 82 70 77 L70 78 Q60 80 50 78 Z" fill="#fff"/>
+</svg>`;
+
+
+/* ---------- emoji 兜底图库（无核心词条时用它当“图片”） ---------- */
+const EMOJI_MAP = {
+  cat:"🐱",dog:"🐶",fish:"🐟",bird:"🐦",horse:"🐴",cow:"🐮",pig:"🐷",sheep:"🐑",
+  lion:"🦁",monkey:"🐵",frog:"🐸",bee:"🐝",ant:"🐜",spider:"🕷️",snake:"🐍",duck:"🦆",
+  chicken:"🐔",penguin:"🐧",whale:"🐋",shark:"🦈",turtle:"🐢",fox:"🦊",wolf:"🐺",
+  apple:"🍎",orange:"🍊",grape:"🍇",lemon:"🍋",peach:"🍑",pear:"🍐",cherry:"🍒",
+  egg:"🥚",milk:"🥛",water:"💧",juice:"🧃",cake:"🍰",cookie:"🍪",candy:"🍬",pizza:"🍕",
+  rice:"🍚",soup:"🍲",corn:"🌽",carrot:"🥕",potato:"🥔",tomato:"🍅",
+  sun:"☀️",moon:"🌙",star:"⭐",cloud:"☁️",snow:"❄️",wind:"💨",fire:"🔥",
+  tree:"🌳",flower:"🌸",leaf:"🍃",grass:"🌿",rose:"🌹",seed:"🌱",
+  car:"🚗",bus:"🚌",train:"🚆",plane:"✈️",boat:"⛵",bike:"🚲",rocket:"🚀",
+  house:"🏠",school:"🏫",castle:"🏰",bridge:"🌉",tower:"🗼",
+  book:"📚",pencil:"✏️",pen:"🖊️",bag:"🎒",clock:"🕐",key:"🔑",map:"🗺️",
+  ball:"⚽",toy:"🧸",gift:"🎁",balloon:"🎈",kite:"🪁",drum:"🥁",
+  king:"🤴",queen:"👸",baby:"👶",doctor:"👩‍⚕️",teacher:"👩‍🏫",
+  heart:"❤️",smile:"😊",happy:"😄",sad:"😢",angry:"😠",scared:"😨",sleep:"😴",
+  run:"🏃",jump:"🤸",swim:"🏊",walk:"🚶",dance:"💃",sing:"🎤",read:"📖",write:"✍️",
+  eat:"🍽️",drink:"🥤",play:"🎮",think:"🤔",look:"👀",listen:"👂",
+  big:"🐘",small:"🐜",hot:"🔥",cold:"🧊",fast:"⚡",slow:"🐢",new:"✨",old:"📜",
+  red:"🔴",blue:"🔵",green:"🟢",yellow:"🟡",black:"⚫",white:"⚪",
+  one:"1️⃣",two:"2️⃣",three:"3️⃣",rainbow:"🌈",ocean:"🌊",mountain:"⛰️",river:"🏞️",
+  energy:"⚡",planet:"🪐",magnet:"🧲",graph:"📊",number:"🔢",money:"💰",time:"⏰"
+};
+function emojiFor(word){
+  word=word.toLowerCase();
+  if(WP.core[word]&&WP.core[word].emoji) return WP.core[word].emoji;
+  if(WP.bank[word]&&WP.bank[word].emoji) return WP.bank[word].emoji;
+  if(window.EMOJI_BIG&&window.EMOJI_BIG[word]) return window.EMOJI_BIG[word];
+  if(EMOJI_MAP[word]) return EMOJI_MAP[word];
+  // 复合/派生词：用最长的已知词根匹配（heartbeat→heart❤️, sunflower→flower🌸）
+  const big=window.EMOJI_BIG||{}; let best='';
+  for(const k in big){ if(k.length>=4 && word.indexOf(k)>=0 && k.length>best.length) best=k; }
+  if(best) return big[best];
+  return null;
+}
+/* 取中文释义：核心词条 > 全量中文表 */
+function zhFor(word){
+  word=word.toLowerCase();
+  if(WP.core[word]&&WP.core[word].zh) return WP.core[word].zh;
+  if(window.WORD_ZH&&window.WORD_ZH[word]) return window.WORD_ZH[word];
+  if(WP.bank[word]&&WP.bank[word].zh) return WP.bank[word].zh;       // 插件同步带来的中文
+  if(WP.cache[word]&&WP.cache[word].zh) return WP.cache[word].zh;   // 在线翻译过的缓存
+  return '';
+}
+/* 在线翻译兜底：内置词表没有时，联网取中文。MyMemory(国内多可访问) 失败再退到 Google */
+async function translateZh(word){
+  word=(word||'').toLowerCase().trim();
+  if(!word) return '';
+  try{
+    const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=en|zh-CN');
+    if(r.ok){ const j=await r.json(); const t=j&&j.responseData&&j.responseData.translatedText;
+      if(t && !/MYMEMORY WARNING|INVALID/i.test(t)) return t.trim(); }
+  }catch(e){}
+  try{
+    const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q='+encodeURIComponent(word));
+    if(r.ok){ const j=await r.json(); if(j&&j[0]&&j[0][0]&&j[0][0][0]) return String(j[0][0][0]).trim(); }
+  }catch(e){}
+  return '';
+}
+
+/* ---------- 状态读写 ---------- */
+function loadState(){
+  try{ WP.state = JSON.parse(localStorage.getItem('wp_state')||'null'); }catch(e){ WP.state=null; }
+  if(!WP.state){
+    WP.state = { points:0, streak:0, bestStreak:0, lastStudyDate:null,
+                 plan:{dailyGoal:8}, log:{}, badges:[], todays:{date:null,words:[]} };
+  }
+  try{ WP.bank = JSON.parse(localStorage.getItem('wp_bank')||'{}'); }catch(e){ WP.bank={}; }
+  try{ WP.cache = JSON.parse(localStorage.getItem('wp_cache')||'{}'); }catch(e){ WP.cache={}; }
+}
+function save(){
+  localStorage.setItem('wp_state',JSON.stringify(WP.state));
+  localStorage.setItem('wp_bank',JSON.stringify(WP.bank));
+  localStorage.setItem('wp_cache',JSON.stringify(WP.cache));
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------- 初始化 ---------- */
+function init(){
+  (window.CORE_VOCAB||[]).forEach(e=> WP.core[e.w.toLowerCase()]=e);
+  loadState();
+  if(Object.keys(WP.bank).length===0) seedBank();      // 首次：把词库装满
+  checkImportFromURL();                                  // 插件/链接带词导入
+  renderAll();
+  const lm=document.getElementById('logoMascot'); if(lm) lm.innerHTML=avatarHTML();
+  populateVoiceSelect();
+  drainInbox();                                          // 启动时先同步插件查到的词
+  window.addEventListener('wp-sync', drainInbox);        // 插件实时通知
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) drainInbox(); });
+  setInterval(drainInbox, 2000);                         // 兜底：定时同步
+  showView('home');
+}
+/* 用核心词 + 高频种子词把词库装满，保证“不为空、≥1000” */
+function seedBank(){
+  const now=Date.now();
+  Object.keys(WP.core).forEach(w=>{
+    WP.bank[w]={status:'new',addedAt:now,reviews:0,correct:0,wrong:0,
+      def:WP.core[w].def, ipa:WP.core[w].ipa, emoji:WP.core[w].emoji, source:'core'};
+  });
+  (window.SEED_WORDS||[]).forEach(w=>{
+    w=w.toLowerCase();
+    if(!WP.bank[w]) WP.bank[w]={status:'new',addedAt:now,reviews:0,correct:0,wrong:0,source:'seed'};
+  });
+  save();
+}
+
+/* ===================== 发音 / 自然拼读 ===================== */
+let VOICE=null;
+function listEnVoices(){ return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); }
+const MALE_RE=/david|mark|daniel|alex|fred|george|rishi|guy|tom|james|william|oliver|arthur|male|男/i;
+const FEM_RE=/samantha|zira|jenny|aria|michelle|eva|female|woman|girl|salli|joanna|kimberly|kendra|ivy|libby|sonia|hazel|susan|catherine|linda|heera|女|google us english|google uk english female/i;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  const saved=localStorage.getItem('wp_voice');
+  if(saved){ const v=vs.find(x=>x.name===saved); if(v){ VOICE=v; return; } }
+  const en=vs.filter(v=>/^en/i.test(v.lang));
+  const local=en.filter(v=>v.localService);    // 本地离线语音：保证一定有声音（不依赖网络）
+  const pool=local.length?local:en;
+  VOICE = pool.find(v=>/en-US/i.test(v.lang)&&FEM_RE.test(v.name)&&!MALE_RE.test(v.name))
+       || pool.find(v=>/en-GB/i.test(v.lang)&&FEM_RE.test(v.name)&&!MALE_RE.test(v.name))
+       || pool.find(v=>FEM_RE.test(v.name)&&!MALE_RE.test(v.name))
+       || pool.find(v=>/en-US/i.test(v.lang)&&!MALE_RE.test(v.name))
+       || pool.find(v=>!MALE_RE.test(v.name))
+       || pool[0] || en[0] || null;
+}
+function setVoiceByName(name){ const v=speechSynthesis.getVoices().find(x=>x.name===name);
+  if(v){ VOICE=v; localStorage.setItem('wp_voice',name); toast('🔊 已设为该发音'); ttsSpeak('Hello, this is your reading voice',0.8); } }
+function populateVoiceSelect(){
+  const sel=document.getElementById('voiceSelect'); if(!sel) return;
+  const en=listEnVoices(); if(!en.length){ sel.innerHTML='<option>（系统暂未提供英文语音）</option>'; return; }
+  en.sort((a,b)=>{ const score=v=>(v.localService?2:0)+((FEM_RE.test(v.name)&&!MALE_RE.test(v.name))?1:0); return score(b)-score(a); });
+  const cur=(VOICE&&VOICE.name)||localStorage.getItem('wp_voice')||'';
+  sel.innerHTML=en.map(v=>{ const fem=FEM_RE.test(v.name)&&!MALE_RE.test(v.name);
+    return `<option value="${v.name}" ${v.name===cur?'selected':''}>${fem?'👩 ':(MALE_RE.test(v.name)?'👨 ':'')}${v.localService?'💻':'☁️'} ${v.name} (${v.lang})</option>`; }).join('');
+}
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged=()=>{ pickVoice(); populateVoiceSelect(); };
+  setTimeout(()=>{pickVoice();populateVoiceSelect();},300);
+  speechSynthesis.getVoices();
+  // Windows Chrome：首次用户点击时唤醒语音引擎，避免第一次没声音
+  window.addEventListener('click', function warm(){ try{ speechSynthesis.resume(); speechSynthesis.getVoices(); }catch(e){} window.removeEventListener('click',warm,true); }, true);
+}
+/* 读单词：优先播放真人发音音频(联网时)，否则用系统语音；系统语音用本地离线女声 */
+/* 把要读的文字转成"音频URL"列表：真人音频(若有) → 在线TTS女声(Polly Ivy 儿童女声) → Google TTS */
+function ttsAudioURLs(text, dictAudio){
+  const t=encodeURIComponent(String(text).slice(0,180));
+  const urls=[];
+  // 有道发音：国内可直连、速度快、美音/英音清晰，作为首选音源
+  urls.push('https://dict.youdao.com/dictvoice?audio='+t+'&type=2');  // 美音
+  if(dictAudio) urls.push(dictAudio);                                  // 词典真人发音(若有)
+  urls.push('https://dict.youdao.com/dictvoice?audio='+t+'&type=1');  // 英音(备)
+  urls.push('https://api.streamelements.com/kappa/v2/speech?voice=Ivy&text='+t);
+  urls.push('https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q='+t);
+  return urls;
+}
+/* 依次尝试播放音频，成功即停；全部失败才回退系统语音。必须在用户点击当下同步发起第一次播放。 */
+function playAudioChain(urls, onAllFail){
+  let i=0, done=false;
+  function tryNext(){
+    if(done) return;
+    if(i>=urls.length){ done=true; if(onAllFail) onAllFail(); return; }
+    const url=urls[i++];
+    const a=new Audio(); a.preload='auto'; a.src=url;
+    let moved=false;
+    const adv=()=>{ if(moved||done)return; moved=true; tryNext(); };
+    a.onerror=adv;
+    a.onplaying=()=>{ done=true; };
+    a.onended=()=>{ done=true; };
+    try{ const p=a.play(); if(p&&p.then) p.then(()=>{done=true;}).catch(adv); }catch(e){ adv(); }
+    setTimeout(()=>{ if(!done && !moved) adv(); }, 1200);  // 该URL无响应(>1.2s)立刻换下一个，避免久等
+  }
+  tryNext();
+}
+/* 读单词/读句子：一律走音频；系统语音只作最后兜底 */
+function speak(text,rate=0.7){
+  const key=String(text).toLowerCase().trim();
+  const c=WP.cache[key];
+  const urls=ttsAudioURLs(text, c&&c.audio);
+  playAudioChain(urls, ()=>ttsSpeak(text,rate));
+}
+function ttsSpeak(text,rate){
+  try{
+    if(!VOICE) pickVoice();
+    const vs=speechSynthesis.getVoices();
+    const u=new SpeechSynthesisUtterance(String(text));
+    u.lang=(VOICE&&VOICE.lang)||'en-US'; u.rate=rate||0.7; u.pitch=1.05; u.volume=1;
+    if(VOICE && vs.indexOf(VOICE)>=0) u.voice=VOICE;
+    // 必须在用户点击的当下同步触发，否则会被浏览器拦截而静音
+    try{ speechSynthesis.cancel(); }catch(_){}
+    try{ speechSynthesis.resume(); }catch(_){}
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* 自然拼读：先一块一块很慢地读，再整词拼合（更慢、有停顿） */
+function speakPhonics(word){
+  const e=WP.core[word.toLowerCase()];
+  const chunks=(e&&e.sounds ? e.sounds : syllabify(word)).filter(Boolean);
+  const text = chunks.length ? (chunks.join(', ') + '. ' + word) : word;
+  playAudioChain(ttsAudioURLs(text), ()=>ttsSpeak(text,0.5));
+}
+function syllabify(w){ // 无核心拼读时的粗略分块
+  const m=w.toLowerCase().match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]*$|[^aeiouy](?=[^aeiouy]))?/gi);
+  return m&&m.length?m:[w];
+}
+
+/* ===================== 查词 ===================== */
+async function lookup(raw){
+  const word=(raw||'').trim().toLowerCase().replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
+  if(!word) return;
+  const box=document.getElementById('lookupResult');
+  box.innerHTML=`<div class="loading">🔎 正在查 <b>${word}</b> ...</div>`;
+  let data = buildFromCore(word) || (WP.cache[word]?WP.cache[word]:null);
+  if(!data){
+    if(word.includes(' ')){ data = fallbackData(word); }   // 词组：无单词词典义项，走中文+发音
+    else { try{ data = await fetchWord(word); WP.cache[word]=data; save(); }
+           catch(e){ data = fallbackData(word); } }
+  }
+  renderResult(word,data);
+  // 内置词表没有中文时，联网翻译：词条级 + 每个义项（最多3个），凑齐≥3个中文意思；并缓存
+  if(data.source!=='core'){
+    let changed=false;
+    if(!data.zh){ const z=await translateZh(word); if(z){ data.zh=z; changed=true; } }
+    const senses=(data.meanings||[]).slice(0,3);
+    for(const m of senses){
+      if(!m.zh && m.defs && m.defs[0]){ const z=await translateZh(m.defs[0]); if(z){ m.zh=z; changed=true; } }
+    }
+    if(changed){
+      WP.cache[word]=Object.assign({}, WP.cache[word]||{}, data, {zh:data.zh});
+      if(WP.bank[word]) WP.bank[word].zh=data.zh;
+      save(); renderResult(word,data);
+    }
+  }
+}
+function buildFromCore(word){
+  const e=WP.core[word]; if(!e)return null;
+  return { word, ipa:e.ipa, emoji:e.emoji, audio:null,
+    meanings:[{pos:e.pos, defs:[e.def], examples:[e.ex], syn:e.syn||[], ant:e.ant||[]}],
+    zh:e.zh||zhFor(word), sounds:e.sounds, source:'core' };
+}
+function fallbackData(word){
+  return { word, ipa:'', emoji:emojiFor(word), audio:null, zh:zhFor(word),
+    meanings:[{pos:'', defs:['(离线中：先看中文、看图、听发音和拼读。联网后会自动补充更完整的英文释义)'], examples:[], syn:[],ant:[]}],
+    source:'offline' };
+}
+async function fetchWord(word){
+  const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
+  if(!r.ok) throw new Error('not found');
+  const j=await r.json(); const first=j[0];
+  let ipa='',audio=null;
+  (first.phonetics||[]).forEach(p=>{ if(p.text&&!ipa)ipa=p.text; if(p.audio&&!audio)audio=p.audio; });
+  const meanings=(first.meanings||[]).map(m=>({
+    pos:m.partOfSpeech||'',
+    defs:(m.definitions||[]).slice(0,3).map(d=>d.definition),
+    examples:(m.definitions||[]).map(d=>d.example).filter(Boolean).slice(0,2),
+    syn:(m.synonyms||[]).slice(0,6),
+    ant:(m.antonyms||[]).slice(0,6)
+  }));
+  return { word, ipa, audio, emoji:emojiFor(word), zh:zhFor(word), meanings, source:'api' };
+}
+
+function renderResult(word,d){
+  const inBank=!!WP.bank[word];
+  const emoji=d.emoji||emojiFor(word);
+  const pic = emoji ? `<div class="bigemoji">${emoji}</div>`
+                    : `<div class="letterpic">${word[0].toUpperCase()}</div>`;
+  let body='';
+  const allSyn=[], allAnt=[];
+  d.meanings.forEach((m,i)=>{
+    (m.syn||[]).forEach(s=>{ if(s&&!allSyn.includes(s))allSyn.push(s); });
+    (m.ant||[]).forEach(s=>{ if(s&&!allAnt.includes(s))allAnt.push(s); });
+    body+=`<div class="meaning">
+      ${m.pos?`<span class="pos">${posZh(m.pos)}</span>`:''}
+      ${m.zh?`<div class="zhsense">🟠 ${m.zh}</div>`:''}
+      <ul>${m.defs.map(x=>`<li>${x}</li>`).join('')}</ul>
+      ${m.examples&&m.examples.length?`<div class="ex">💡 ${m.examples.map(e=>highlight(e,word)).join('<br>')}</div>`:''}
+    </div>`;
+  });
+  const synAnt = (allSyn.length||allAnt.length)?`<div class="synAntBox">
+      ${allSyn.length?`<div class="synline"><b>近义词:</b> ${allSyn.slice(0,8).map(s=>chip(s)).join('')}</div>`:''}
+      ${allAnt.length?`<div class="synline"><b>反义词:</b> ${allAnt.slice(0,8).map(s=>chip(s)).join('')}</div>`:''}
+    </div>`:'';
+  document.getElementById('lookupResult').innerHTML=`
+    <div class="card resultcard">
+      <div class="resHead">
+        ${pic}
+        <div class="resInfo">
+          <div class="resWord">${word}</div>
+          ${(d.zh||zhFor(word))?`<div class="zhbig">${d.zh||zhFor(word)}</div>`:''}
+          ${d.ipa?`<div class="ipa">${d.ipa}</div>`:''}
+          <div class="audioBtns">
+            <button class="pill" onclick="speak('${word}')">🔊 读单词</button>
+            <button class="pill" onclick="speakPhonics('${word}')">🐣 拼读</button>
+          </div>
+          <div class="phonics">${phonicsBlocks(word,d.sounds)}</div>
+        </div>
+      </div>
+      ${body}
+      ${synAnt}
+      <div class="resActions">
+        ${inBank
+          ? `<button class="btn ghost" onclick="showView('study')">已在词库 · 去学习</button>`
+          : `<button class="btn" onclick="addToBank('${word}')">➕ 加入我的词库</button>`}
+      </div>
+    </div>`;
+}
+function phonicsBlocks(word,sounds){
+  const e=WP.core[word]; const chunks=(sounds||(e&&e.sounds)||syllabify(word));
+  return chunks.map(c=>`<span class="phon" onclick="speak('${c}',0.45)">${c}</span>`).join('<span class="plus">+</span>');
+}
+function highlight(s,w){ return s.replace(new RegExp('\\b('+w+')\\b','ig'),'<b>$1</b>'); }
+function chip(s){ return `<span class="chip" onclick="document.getElementById('lookupInput').value='${s}';lookup('${s}')">${s}</span>`; }
+function posZh(p){ return ({noun:'名词',verb:'动词',adjective:'形容词',adverb:'副词',pronoun:'代词',preposition:'介词',conjunction:'连词',interjection:'感叹词'})[p]||p; }
+
+/* ---------- 入库 / 批量导入 ---------- */
+function addToBank(word,extra){
+  word=word.toLowerCase();
+  if(WP.bank[word]){ WP.bank[word].collected=true; if(!WP.bank[word].collectedAt)WP.bank[word].collectedAt=Date.now();
+    save(); renderAll(); toast('⭐ 已加入「我的生词」: '+word); return; }
+  const c=WP.cache[word]||extra||null; const e=WP.core[word];
+  WP.bank[word]={status:'new',addedAt:Date.now(),reviews:0,correct:0,wrong:0,collected:true,collectedAt:Date.now(),
+    def: e?e.def:(c&&c.meanings&&c.meanings[0]?c.meanings[0].defs[0]:''),
+    ipa: e?e.ipa:(c?c.ipa:''), emoji:emojiFor(word), source:'added'};
+  save(); renderAll(); toast('🎉 已加入词库: '+word);
+}
+function bulkImport(){
+  const txt=document.getElementById('bulkInput').value||'';
+  const words=[...new Set(txt.toLowerCase().split(/[^a-z'-]+/).filter(w=>w.length>1))];
+  if(!words.length){ toast('没识别到单词，请粘贴英文单词'); return; }
+  let added=0;
+  words.forEach(w=>{ if(!WP.bank[w]){ addRaw(w); added++; }
+    WP.bank[w].collected=true; if(!WP.bank[w].collectedAt)WP.bank[w].collectedAt=Date.now(); });
+  bankFilter='mine'; save(); renderAll();
+  document.getElementById('bulkInput').value='';
+  showView('bank');
+  toast(`✅ 已加入 ${words.length} 个单词到「我的生词」`);
+}
+function addRaw(w){ WP.bank[w]={status:'new',addedAt:Date.now(),reviews:0,correct:0,wrong:0,collected:true,collectedAt:Date.now(),
+  def:WP.core[w]?WP.core[w].def:'', emoji:emojiFor(w), source:'import'}; }
+/* 来自插件/分享链接 ?add=word1,word2 */
+function checkImportFromURL(){
+  const p=new URLSearchParams(location.search); const a=p.get('add');
+  if(a){ let n=0; a.split(',').forEach(w=>{w=w.toLowerCase().trim(); if(w){ if(!WP.bank[w]){addRaw(w);n++;} WP.bank[w].collected=true; if(!WP.bank[w].collectedAt)WP.bank[w].collectedAt=Date.now(); }});
+    bankFilter='mine'; save();
+    try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    setTimeout(()=>{ showView('bank'); toast('📥 已从浏览器插件导入 '+a.split(',').filter(Boolean).length+' 个单词到「我的生词」'); },600); }
+}
+
+/* ---------- 与浏览器插件自动同步：插件把查到的词写进 localStorage('wp_inbox') ---------- */
+function drainInbox(){
+  let items=[];
+  try{ items=JSON.parse(localStorage.getItem('wp_inbox')||'[]'); }catch(e){ items=[]; }
+  if(!items.length) return;
+  let added=0;
+  items.forEach(it=>{
+    const w=((it&&it.word)||'').toLowerCase().replace(/[^a-z'-]/g,'');
+    if(!w) return;
+    if(!WP.bank[w]){           // 词库里没有的，自动加入
+      WP.bank[w]={status:'new',addedAt:Date.now(),reviews:0,correct:0,wrong:0,collected:true,collectedAt:Date.now(),
+        def:(WP.core[w]?WP.core[w].def:(it.def||'')), ipa:WP.core[w]?WP.core[w].ipa:'',
+        zh: it.zh||'', emoji:it.emoji||emojiFor(w), source:'plugin'};
+      added++;
+    } else { WP.bank[w].collected=true; if(!WP.bank[w].collectedAt)WP.bank[w].collectedAt=Date.now();
+      if(it.zh && !WP.bank[w].zh){ WP.bank[w].zh=it.zh; } }   // 已有则标记为收藏并补中文
+  });
+  try{ localStorage.removeItem('wp_inbox'); }catch(e){}
+  if(added){ bankFilter='mine'; save(); renderAll(); toast('📥 已从插件自动同步 '+added+' 个新单词到「我的生词」'); }
+}
+
+/* ---------- 备份 / 恢复：换版本、换设备都不会丢词 ---------- */
+function WPExportBackup(){
+  const data={app:'WordPals',v:2,when:Date.now(),state:WP.state,bank:WP.bank,cache:WP.cache};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='WordPals备份-'+today()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('💾 已导出备份，请妥善保存这个文件');
+}
+function WPImportBackup(input){
+  const f=input&&input.files&&input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.bank){ Object.keys(d.bank).forEach(w=>{ if(!WP.bank[w]) WP.bank[w]=d.bank[w]; }); } // 只补不覆盖
+      if(d.state){
+        WP.state.points=Math.max(WP.state.points||0,d.state.points||0);
+        WP.state.streak=Math.max(WP.state.streak||0,d.state.streak||0);
+        WP.state.bestStreak=Math.max(WP.state.bestStreak||0,d.state.bestStreak||0);
+        WP.state.log=Object.assign({},d.state.log||{},WP.state.log||{});
+        (d.state.badges||[]).forEach(b=>{ if(!WP.state.badges.includes(b))WP.state.badges.push(b); });
+      }
+      if(d.cache){ WP.cache=Object.assign({},d.cache,WP.cache); }
+      save(); renderAll();
+      toast('✅ 备份已恢复，今天保存的单词都在');
+    }catch(e){ toast('恢复失败：请选择 WordPals 导出的备份文件'); }
+  };
+  r.readAsText(f);
+}
+
+/* ===================== 每日计划 + 学习 ===================== */
+function todaysWords(){
+  const t=today();
+  if(WP.state.todays.date===t && WP.state.todays.words.length) return WP.state.todays.words;
+  const goal=WP.state.plan.dailyGoal||8;
+  const all=Object.keys(WP.bank);
+  // 优先: 学习中 > 新词；已掌握的偶尔复习
+  const learning=all.filter(w=>WP.bank[w].status==='learning');
+  const fresh=all.filter(w=>WP.bank[w].status==='new');
+  const mastered=all.filter(w=>WP.bank[w].status==='mastered');
+  let pick=[...learning, ...shuffle(fresh)].slice(0,goal);
+  if(pick.length<goal) pick=pick.concat(shuffle(mastered).slice(0,goal-pick.length));
+  WP.state.todays={date:t,words:pick,done:[]}; save();
+  return pick;
+}
+let studyIdx=0, studyList=[];
+function startStudy(){
+  studyList=todaysWords();
+  if(!studyList.length){ document.getElementById('studyArea').innerHTML='<div class="empty">词库是空的，先去“查词”加几个吧！</div>'; return; }
+  studyIdx=0; renderFlash();
+}
+function renderFlash(){
+  if(studyIdx>=studyList.length){ finishStudy(); return; }
+  const w=studyList[studyIdx]; const b=WP.bank[w]; const e=WP.core[w];
+  const emoji=emojiFor(w);
+  const pic= emoji?`<div class="bigemoji">${emoji}</div>`:`<div class="letterpic">${w[0].toUpperCase()}</div>`;
+  document.getElementById('studyArea').innerHTML=`
+   <div class="progressbar"><div style="width:${(studyIdx/studyList.length)*100}%"></div></div>
+   <div class="studycount">第 ${studyIdx+1} / ${studyList.length} 个</div>
+   <div class="card flashcard">
+     ${pic}
+     <div class="resWord">${w}</div>
+     <div class="audioBtns center">
+       <button class="pill" onclick="speak('${w}')">🔊 读单词</button>
+       <button class="pill" onclick="speakPhonics('${w}')">🐣 自然拼读</button>
+     </div>
+     <div class="phonics center">${phonicsBlocks(w)}</div>
+     <div id="flashBack" class="flashback hidden">
+       ${zhFor(w)?`<div class="zhbig">${zhFor(w)}</div>`:''}
+       ${(b.def||(e?e.def:''))?`<p>${b.def||e.def}</p>`:'<p class="muted">（联网后会自动补充更完整的英文释义）</p>'}
+       ${e&&e.ex?`<div class="ex">💡 ${highlight(e.ex,w)}</div>`:''}
+       ${e&&e.syn&&e.syn.length?`<div class="synline"><b>近义:</b> ${e.syn.join(', ')}</div>`:''}
+     </div>
+     <button class="btn ghost" onclick="document.getElementById('flashBack').classList.toggle('hidden')">👀 看意思</button>
+   </div>
+   <div class="judgeRow">
+     <button class="btn warn" onclick="judge(false)">🤔 还不会</button>
+     <button class="btn ok" onclick="judge(true)">😄 我会了</button>
+   </div>`;
+  speak(w); // 自动读一遍
+}
+function judge(known){
+  const w=studyList[studyIdx]; const b=WP.bank[w];
+  b.reviews++; b.lastSeen=Date.now();
+  if(known){ b.correct++; if(b.correct>=2)b.status='mastered'; else b.status='learning'; addPoints(5); }
+  else { b.wrong++; b.status='learning'; }
+  logToday(w, known);
+  studyIdx++; save(); renderFlash();
+}
+function finishStudy(){
+  bumpStreak();
+  document.getElementById('studyArea').innerHTML=`
+    <div class="card done">
+      <div class="bigemoji">🏆</div>
+      <h2>太棒了！今天的单词学完啦</h2>
+      <p>你今天获得了积分，连续学习 <b>${WP.state.streak}</b> 天！</p>
+      <div class="resActions">
+        <button class="btn" onclick="showView('games')">🎮 玩个游戏巩固</button>
+        <button class="btn ghost" onclick="showView('progress')">📈 看看进度</button>
+      </div>
+    </div>`;
+  renderAll();
+}
+
+/* ===================== 游戏 (多邻国式) ===================== */
+function studyableWords(min=4){
+  const ws=Object.keys(WP.bank).filter(w=> WP.core[w] || WP.bank[w].def );
+  return ws.length>=min?ws:Object.keys(WP.core);
+}
+function defOf(w){ return WP.bank[w]&&WP.bank[w].def || (WP.core[w]&&WP.core[w].def) || ''; }
+
+function openGame(type){
+  document.querySelectorAll('.gameTab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('gt-'+type).classList.add('active');
+  if(type==='match') gameMatch();
+  if(type==='choice') gameChoice();
+  if(type==='spell') gameSpell();
+  if(type==='connect') gameConnect();
+}
+/* 1) 看图选词 */
+function gameChoice(){
+  const pool=studyableWords(); if(pool.length<4){gameNeedMore();return;}
+  const ans=rand(pool); const opts=shuffle([ans,...sampleDiff(pool,ans,3)]);
+  const emoji=emojiFor(ans);
+  document.getElementById('gameArea').innerHTML=`
+    <div class="card gamecard">
+      <p class="q">这个是哪个单词？</p>
+      ${emoji?`<div class="bigemoji">${emoji}</div>`:`<div class="ex center">${defOf(ans)||'听发音猜单词'}</div>`}
+      <button class="pill" onclick="speak('${ans}')">🔊 听一听</button>
+      <div class="optGrid">
+        ${opts.map(o=>`<button class="opt" onclick="answerChoice(this,'${o}','${ans}')">${o}</button>`).join('')}
+      </div>
+    </div>`;
+}
+function answerChoice(btn,chosen,ans){
+  if(chosen===ans){ btn.classList.add('right'); addPoints(2); recordGame(ans,true); speak(ans);
+    setTimeout(gameChoice,800); }
+  else { btn.classList.add('wrong'); recordGame(ans,false);
+    document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===ans)b.classList.add('right');}); }
+}
+/* 2) 连线 (词 ↔ 图/意思) */
+function gameMatch(){
+  const pool=studyableWords(); if(pool.length<4){gameNeedMore();return;}
+  const set=shuffle(pool).slice(0,4);
+  const right=shuffle(set.slice());
+  WP._match={picked:null,done:0,total:set.length};
+  document.getElementById('gameArea').innerHTML=`
+    <div class="card gamecard">
+      <p class="q">把单词和图片连起来！</p>
+      <div class="matchWrap">
+        <div class="mcol">${set.map(w=>`<button class="mword" data-w="${w}" onclick="pickWord(this)">🔊 ${w}</button>`).join('')}</div>
+        <div class="mcol">${right.map(w=>{const e=emojiFor(w);return `<button class="mpic" data-w="${w}" onclick="pickPic(this)">${e||defOf(w).slice(0,18)}</button>`}).join('')}</div>
+      </div>
+    </div>`;
+}
+function pickWord(b){ document.querySelectorAll('.mword').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); WP._match.picked=b; speak(b.dataset.w); }
+function pickPic(p){
+  const w=WP._match.picked; if(!w){toast('先点左边的单词');return;}
+  if(w.dataset.w===p.dataset.w){ w.classList.add('matched');p.classList.add('matched');w.disabled=p.disabled=true;
+    addPoints(2); recordGame(p.dataset.w,true); WP._match.done++; WP._match.picked=null;
+    if(WP._match.done>=WP._match.total){ toast('🎉 全部连对！'); setTimeout(gameMatch,900); } }
+  else { p.classList.add('shake'); recordGame(p.dataset.w,false); setTimeout(()=>p.classList.remove('shake'),400); }
+}
+/* 3) 拼单词 (puzzle / 字母重排) */
+function gameSpell(){
+  const pool=studyableWords(); if(pool.length<1){gameNeedMore();return;}
+  const w=rand(pool); const emoji=emojiFor(w);
+  const letters=shuffle(w.split(''));
+  WP._spell={w,built:''};
+  document.getElementById('gameArea').innerHTML=`
+    <div class="card gamecard">
+      <p class="q">把字母拼成正确的单词</p>
+      ${emoji?`<div class="bigemoji">${emoji}</div>`:`<div class="ex center">${defOf(w)}</div>`}
+      <button class="pill" onclick="speak('${w}')">🔊 提示发音</button>
+      <div class="builtWord" id="builtWord">_ </div>
+      <div class="tiles" id="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" onclick="addLetter(this,'${l}')">${l}</button>`).join('')}</div>
+      <div class="resActions"><button class="btn ghost" onclick="gameSpell()">🔁 换一个</button></div>
+    </div>`;
+}
+function addLetter(btn,l){
+  if(btn.disabled)return; btn.disabled=true; btn.classList.add('used');
+  WP._spell.built+=l; document.getElementById('builtWord').textContent=WP._spell.built;
+  if(WP._spell.built.length===WP._spell.w.length){
+    if(WP._spell.built===WP._spell.w){ addPoints(3); recordGame(WP._spell.w,true); speak(WP._spell.w);
+      document.getElementById('builtWord').classList.add('correct'); toast('🎉 拼对啦！'); setTimeout(gameSpell,1000); }
+    else { document.getElementById('builtWord').classList.add('wrong'); recordGame(WP._spell.w,false);
+      setTimeout(gameSpell,1100); }
+  }
+}
+/* 4) 找近义/反义 连连看 */
+function gameConnect(){
+  const pool=Object.keys(WP.core).filter(w=>WP.core[w].syn&&WP.core[w].syn.length);
+  if(pool.length<1){ document.getElementById('gameArea').innerHTML='<div class="empty">这个游戏需要更多带近义词的单词，先多查几个吧！</div>'; return; }
+  const w=rand(pool); const e=WP.core[w]; const correct=e.syn[0];
+  const others=Object.keys(WP.core).filter(x=>x!==w&&!(e.syn||[]).includes(x));
+  const opts=shuffle([correct,...shuffle(others).slice(0,3)]);
+  document.getElementById('gameArea').innerHTML=`
+    <div class="card gamecard">
+      <p class="q">哪个词和 <span class="hl">${w}</span> 意思最接近？</p>
+      <button class="pill" onclick="speak('${w}')">🔊 ${w}</button>
+      <div class="ex center">${e.def}</div>
+      <div class="optGrid">${opts.map(o=>`<button class="opt" onclick="answerConnect(this,'${o}','${correct}')">${o}</button>`).join('')}</div>
+    </div>`;
+}
+function answerConnect(btn,chosen,correct){
+  if(chosen===correct){ btn.classList.add('right'); addPoints(3); recordGame(correct,true); setTimeout(gameConnect,800);}
+  else{ btn.classList.add('wrong'); document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===correct)b.classList.add('right');}); }
+}
+function gameNeedMore(){ document.getElementById('gameArea').innerHTML='<div class="empty">先在“查词”里多加几个单词，游戏会更好玩！(至少 4 个)</div>'; }
+
+/* ===================== 积分 / 连续天数 / 徽章 ===================== */
+function addPoints(n){
+  WP.state.points+=n; const t=today();
+  WP.state.log[t]=WP.state.log[t]||{studied:[],points:0,correct:0};
+  WP.state.log[t].points+=n; checkBadges(); save(); updateTopbar();
+}
+function logToday(word,known){
+  const t=today(); WP.state.log[t]=WP.state.log[t]||{studied:[],points:0,correct:0};
+  if(!WP.state.log[t].studied.includes(word))WP.state.log[t].studied.push(word);
+  if(known)WP.state.log[t].correct++;
+}
+function recordGame(word,correct){ const t=today();
+  WP.state.log[t]=WP.state.log[t]||{studied:[],points:0,correct:0};
+  if(correct)WP.state.log[t].correct++; save(); }
+function bumpStreak(){
+  const t=today(); const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  if(WP.state.lastStudyDate===t)return;
+  WP.state.streak = (WP.state.lastStudyDate===y)?WP.state.streak+1:1;
+  WP.state.bestStreak=Math.max(WP.state.bestStreak,WP.state.streak);
+  WP.state.lastStudyDate=t; checkBadges(); save(); updateTopbar();
+}
+const BADGES=[
+  {id:'first',emoji:'🌟',name:'第一个单词',test:s=>masteredCount()>=1},
+  {id:'ten',emoji:'🔟',name:'掌握10词',test:s=>masteredCount()>=10},
+  {id:'fifty',emoji:'🏅',name:'掌握50词',test:s=>masteredCount()>=50},
+  {id:'p100',emoji:'💯',name:'100积分',test:s=>s.points>=100},
+  {id:'streak7',emoji:'🔥',name:'连续7天',test:s=>s.bestStreak>=7},
+];
+function checkBadges(){ BADGES.forEach(b=>{ if(b.test(WP.state)&&!WP.state.badges.includes(b.id)){
+  WP.state.badges.push(b.id); toast(`🏆 获得徽章: ${b.emoji} ${b.name}`);} }); }
+function masteredCount(){ return Object.values(WP.bank).filter(b=>b.status==='mastered').length; }
+
+/* ===================== 渲染各视图 ===================== */
+function renderAll(){ updateTopbar(); renderHome(); renderBank(); renderProgress(); renderBadges(); }
+function updateTopbar(){
+  document.getElementById('topPoints').textContent='⭐ '+WP.state.points;
+  document.getElementById('topStreak').textContent='🔥 '+WP.state.streak;
+}
+function renderHome(){
+  const goal=WP.state.plan.dailyGoal; const t=today();
+  const doneToday=(WP.state.log[t]&&WP.state.log[t].studied.length)||0;
+  const pct=Math.min(100,Math.round(doneToday/goal*100));
+  document.getElementById('home').innerHTML=`
+    <div class="hero">
+      <div class="mascot">${avatarHTML()}</div>
+      <div>
+        <h1>嗨，今天也来学单词吧！</h1>
+        <p class="sub">你的词库里有 <b>${Object.keys(WP.bank).length}</b> 个单词，已掌握 <b>${masteredCount()}</b> 个。</p>
+      </div>
+    </div>
+    <div class="ringRow">
+      <div class="ring" style="--p:${pct}">
+        <div class="ringIn"><b>${doneToday}/${goal}</b><span>今日</span></div>
+      </div>
+      <div class="homeStats">
+        <div class="stat"><span>⭐ 积分</span><b>${WP.state.points}</b></div>
+        <div class="stat"><span>🔥 连续</span><b>${WP.state.streak} 天</b></div>
+        <div class="stat"><span>🏆 徽章</span><b>${WP.state.badges.length}</b></div>
+      </div>
+    </div>
+    <div class="bigBtns">
+      <button class="bigbtn purple" onclick="showView('study');startStudy()">📚 开始今天的背词</button>
+      <button class="bigbtn green" onclick="showView('lookup')">🔎 查一个生词</button>
+      <button class="bigbtn orange" onclick="showView('games')">🎮 玩单词游戏</button>
+    </div>
+    <div class="planEdit">
+      每天目标：
+      <button class="pill" onclick="setGoal(${Math.max(3,goal-1)})">−</button>
+      <b>${goal} 个</b>
+      <button class="pill" onclick="setGoal(${goal+1})">+</button>
+    </div>`;
+}
+function setGoal(g){ WP.state.plan.dailyGoal=Math.max(3,Math.min(30,g)); WP.state.todays={date:null,words:[]}; save(); renderHome(); }
+
+let bankFilter='mine';
+function setBankFilter(f){ bankFilter=f; renderBank(); }
+function renderBank(){
+  const all=Object.keys(WP.bank).sort();
+  const mine=all.filter(w=>WP.bank[w].collected);
+  // 没有收藏过任何生词时，默认显示全部，避免空白
+  if(bankFilter==='mine' && mine.length===0) bankFilter='all';
+  const base = bankFilter==='mine' ? mine : all;
+  const q=(document.getElementById('bankSearch')?.value||'').toLowerCase();
+  const filtered=base.filter(w=>w.includes(q)).sort((a,b)=>{
+    if(bankFilter==='mine') return (WP.bank[b].collectedAt||0)-(WP.bank[a].collectedAt||0); // 新收藏在前
+    return a.localeCompare(b);
+  });
+  const statusZh={new:'新',learning:'学习中',mastered:'已掌握'};
+  const list=document.getElementById('bankList');
+  if(filtered.length){
+    list.innerHTML=filtered.map(w=>{
+      const b=WP.bank[w]; const e=emojiFor(w);
+      return `<div class="bankRow">
+        <span class="bankEmoji">${e||'🔤'}</span>
+        <span class="bankWord" onclick="document.getElementById('lookupInput').value='${w}';showView('lookup');lookup('${w}')">${w}${zhFor(w)?` <small style="color:#e0612f;font-weight:700">${zhFor(w)}</small>`:''}</span>
+        <span class="tag ${b.status}">${statusZh[b.status]}</span>
+        <button class="mini" onclick="speak('${w}')">🔊</button>
+        <button class="mini del" onclick="delWord('${w}')">✕</button>
+      </div>`;}).join('');
+  } else {
+    list.innerHTML = bankFilter==='mine'
+      ? '<div class="empty">还没有收藏的生词。<br>在「查词」里点“加入词库”、用下面的“批量导入生词”，或用浏览器插件查词，都会自动收进这里。</div>'
+      : '<div class="empty">没有匹配的单词</div>';
+  }
+  // 计数与按钮状态
+  const mc=document.getElementById('mineCount'); if(mc) mc.textContent=mine.length;
+  const ac=document.getElementById('allCount'); if(ac) ac.textContent=all.length;
+  const bm=document.getElementById('bfMine'), ba=document.getElementById('bfAll');
+  if(bm&&ba){ bm.classList.toggle('on',bankFilter==='mine'); ba.classList.toggle('on',bankFilter==='all'); }
+  const cnt=document.getElementById('bankCount'); if(cnt) cnt.textContent=(bankFilter==='mine'?mine.length:all.length);
+}
+function delWord(w){ delete WP.bank[w]; save(); renderBank(); renderHome(); }
+
+/* ---------- 进度看板（家长） ---------- */
+function renderProgress(){
+  // 统计
+  const ws=Object.values(WP.bank);
+  const tot=ws.length, mas=ws.filter(b=>b.status==='mastered').length,
+        learn=ws.filter(b=>b.status==='learning').length, fresh=ws.filter(b=>b.status==='new').length;
+  document.getElementById('statTable').innerHTML=`
+    <table class="stats"><tbody>
+    <tr><td>词库总数</td><td>${tot}</td></tr>
+    <tr><td>已掌握</td><td class="g">${mas}</td></tr>
+    <tr><td>学习中</td><td class="y">${learn}</td></tr>
+    <tr><td>未开始</td><td>${fresh}</td></tr>
+    <tr><td>累计积分</td><td>${WP.state.points}</td></tr>
+    <tr><td>当前连续天数</td><td>${WP.state.streak}</td></tr>
+    <tr><td>最长连续天数</td><td>${WP.state.bestStreak}</td></tr>
+    </tbody></table>`;
+  drawLineChart(); drawBarChart(); renderCalendar();
+}
+/* 累计掌握曲线 */
+function drawLineChart(){
+  const cv=document.getElementById('lineChart'); if(!cv)return; const ctx=cv.getContext('2d');
+  const W=cv.width=cv.clientWidth, H=cv.height=180; ctx.clearRect(0,0,W,H);
+  const days=lastNDays(14);
+  // 每天累计学过的单词数
+  let cum=0; const pts=days.map(d=>{ const l=WP.state.log[d]; cum+=(l?l.studied.length:0); return cum; });
+  const max=Math.max(5,...pts); const pad=24;
+  ctx.strokeStyle='#e7d9ff'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad+(H-2*pad)*i/4; ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-6,y);ctx.stroke();}
+  ctx.strokeStyle='#7c4dff'; ctx.lineWidth=3; ctx.beginPath();
+  pts.forEach((v,i)=>{ const x=pad+(W-pad-10)*i/(pts.length-1); const y=H-pad-(H-2*pad)*v/max;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle='#7c4dff'; pts.forEach((v,i)=>{const x=pad+(W-pad-10)*i/(pts.length-1);const y=H-pad-(H-2*pad)*v/max;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();});
+}
+/* 每日学习量柱状 */
+function drawBarChart(){
+  const cv=document.getElementById('barChart'); if(!cv)return; const ctx=cv.getContext('2d');
+  const W=cv.width=cv.clientWidth, H=cv.height=180; ctx.clearRect(0,0,W,H);
+  const days=lastNDays(14); const vals=days.map(d=>{const l=WP.state.log[d];return l?l.studied.length:0;});
+  const max=Math.max(4,...vals); const pad=20; const bw=(W-pad*2)/days.length*0.6;
+  days.forEach((d,i)=>{ const x=pad+(W-pad*2)*i/days.length+bw*0.2; const h=(H-pad-14)*vals[i]/max;
+    ctx.fillStyle='#ffb454'; roundRect(ctx,x,H-14-h,bw,h,5); ctx.fill();
+    ctx.fillStyle='#9a8'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(d.slice(8),x+bw/2,H-3); });
+}
+/* 日历热力 (本月) */
+function renderCalendar(){
+  const now=new Date(); const y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1).getDay(); const days=new Date(y,m+1,0).getDate();
+  let html='<div class="calGrid">'+['日','一','二','三','四','五','六'].map(d=>`<div class="calHead">${d}</div>`).join('');
+  for(let i=0;i<first;i++)html+='<div></div>';
+  for(let d=1;d<=days;d++){ const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const l=WP.state.log[ds]; const n=l?l.studied.length:0;
+    const lvl=n===0?0:n<3?1:n<6?2:n<10?3:4;
+    html+=`<div class="calDay lvl${lvl}" title="${ds}: ${n}词">${d}</div>`; }
+  html+='</div><div class="calLegend">少 <span class="lvl1"></span><span class="lvl2"></span><span class="lvl3"></span><span class="lvl4"></span> 多</div>';
+  document.getElementById('calendar').innerHTML=html;
+}
+function renderBadges(){
+  document.getElementById('badgeRow').innerHTML=BADGES.map(b=>{
+    const got=WP.state.badges.includes(b.id);
+    return `<div class="badge ${got?'got':''}" title="${b.name}"><span>${b.emoji}</span><small>${b.name}</small></div>`;
+  }).join('');
+}
+
+/* ===================== 工具 ===================== */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('on',n.dataset.v===id));
+  if(id==='progress')renderProgress();
+  window.scrollTo(0,0);
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rand(a){return a[(Math.random()*a.length)|0];}
+function sampleDiff(pool,not,n){return shuffle(pool.filter(x=>x!==not)).slice(0,n);}
+function lastNDays(n){const a=[];for(let i=n-1;i>=0;i--)a.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10));return a;}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+let toastTimer;
+function toast(msg){ let t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
+
+window.addEventListener('DOMContentLoaded',init);
+
+</script>
+</body>
+</html>
